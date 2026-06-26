@@ -1,5 +1,6 @@
-import type { PayrollRecord } from '@arthsaathi/contracts';
+import type { PayrollRecord, TaxDeclaration } from '@arthsaathi/contracts';
 import type { PayrollRecordEntity } from '../../../domain/payroll-record';
+import type { TaxDeclarationEntity } from '../../../domain/tax-declaration';
 
 /** Maps an internal payroll record to its wire DTO (drops ownerId, exposes id). */
 export function toPayrollRecordDto(record: PayrollRecordEntity): PayrollRecord {
@@ -18,5 +19,14 @@ export function toPayrollRecordDto(record: PayrollRecordEntity): PayrollRecord {
     ytd: record.ytd,
     currency: record.currency,
     createdAt: record.createdAt.toISOString(),
+  };
+}
+
+/** Maps an internal tax declaration to its wire DTO (drops ownerId). */
+export function toDeclarationDto(declaration: TaxDeclarationEntity): TaxDeclaration {
+  return {
+    financialYear: declaration.financialYear,
+    declared: declaration.declared,
+    updatedAt: declaration.updatedAt.toISOString(),
   };
 }

@@ -63,3 +63,27 @@ export const simulateTaxResponseSchema = z.object({
   assumptions: z.array(z.string()),
 });
 export type SimulateTaxResponse = z.infer<typeof simulateTaxResponseSchema>;
+
+/** `POST /advisor/checklist` — per-deduction investment-proof checklist. */
+export const checklistStatusSchema = z.enum(['missing', 'declared', 'verified']);
+export type ChecklistStatus = z.infer<typeof checklistStatusSchema>;
+
+export const checklistItemSchema = z.object({
+  item: z.string(),
+  requiredProof: z.string(),
+  declaredAmount: z.number(),
+  evidenceSeenInPayslip: z.boolean(),
+  status: checklistStatusSchema,
+});
+export type ChecklistItem = z.infer<typeof checklistItemSchema>;
+
+export const checklistRequestSchema = z.object({
+  financialYear: z.string().optional(),
+});
+export type ChecklistRequest = z.infer<typeof checklistRequestSchema>;
+
+export const checklistResponseSchema = z.object({
+  financialYear: z.string().optional(),
+  items: z.array(checklistItemSchema),
+});
+export type ChecklistResponse = z.infer<typeof checklistResponseSchema>;
