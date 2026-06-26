@@ -1,4 +1,10 @@
-import type { ExtractResponse, QaRequest, QaResponse } from '@arthsaathi/contracts';
+import type {
+  ExplainRequest,
+  ExplainResponse,
+  ExtractResponse,
+  QaRequest,
+  QaResponse,
+} from '@arthsaathi/contracts';
 import type { AdvisorGateway } from '../../../application/ports/outbound/advisor-gateway';
 import { type HttpGatewayConfig, internalHeaders } from './http-config';
 
@@ -27,5 +33,15 @@ export class HttpAdvisorGateway implements AdvisorGateway {
     });
     if (!res.ok) throw new Error(`advisor ask failed: ${res.status}`);
     return (await res.json()) as QaResponse;
+  }
+
+  async explain(userId: string, req: ExplainRequest): Promise<ExplainResponse> {
+    const res = await this.doFetch(`${this.config.baseUrl}/advisor/explain`, {
+      method: 'POST',
+      headers: internalHeaders(this.config.internalToken, userId),
+      body: JSON.stringify(req),
+    });
+    if (!res.ok) throw new Error(`advisor explain failed: ${res.status}`);
+    return (await res.json()) as ExplainResponse;
   }
 }

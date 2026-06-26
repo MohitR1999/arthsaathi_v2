@@ -1,9 +1,15 @@
-import { loginRequestSchema, qaRequestSchema, uploadPayslipRequestSchema } from '@arthsaathi/contracts';
+import {
+  explainRequestSchema,
+  loginRequestSchema,
+  qaRequestSchema,
+  uploadPayslipRequestSchema,
+} from '@arthsaathi/contracts';
 import { asyncHandler, getUserId } from '@arthsaathi/shared';
 import cors from 'cors';
 import { Router } from 'express';
 import type { IdentityGateway } from '../../../application/ports/outbound/identity-gateway';
 import type { AskQuestion } from '../../../application/usecases/ask-question';
+import type { ExplainComponent } from '../../../application/usecases/explain-component';
 import type { GetPayrollRecords } from '../../../application/usecases/get-payroll-records';
 import type { LoginUser } from '../../../application/usecases/login-user';
 import type { UploadPayslip } from '../../../application/usecases/upload-payslip';
@@ -14,6 +20,7 @@ export interface ApiRouterDeps {
   loginUser: LoginUser;
   uploadPayslip: UploadPayslip;
   askQuestion: AskQuestion;
+  explainComponent: ExplainComponent;
   getPayrollRecords: GetPayrollRecords;
 }
 
@@ -47,6 +54,15 @@ export function buildApiRouter(deps: ApiRouterDeps): Router {
     asyncHandler(async (req, res) => {
       const body = qaRequestSchema.parse(req.body);
       res.json(await deps.askQuestion.execute(getUserId(res), body));
+    }),
+  );
+
+  router.post(
+    '/api/explain',
+    auth,
+    asyncHandler(async (req, res) => {
+      const body = explainRequestSchema.parse(req.body);
+      res.json(await deps.explainComponent.execute(getUserId(res), body));
     }),
   );
 

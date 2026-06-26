@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { createApp } from '../../../app';
 import { buildPayrollRecord } from '@arthsaathi/test-utils';
 import { AskQuestion } from '../../../application/usecases/ask-question';
+import { ExplainComponent } from '../../../application/usecases/explain-component';
 import { GetPayrollRecords } from '../../../application/usecases/get-payroll-records';
 import { LoginUser } from '../../../application/usecases/login-user';
 import { UploadPayslip } from '../../../application/usecases/upload-payslip';
@@ -19,6 +20,7 @@ function setup() {
     loginUser: new LoginUser(identity),
     uploadPayslip: new UploadPayslip(payroll, advisor),
     askQuestion: new AskQuestion(advisor),
+    explainComponent: new ExplainComponent(advisor),
     getPayrollRecords: new GetPayrollRecords(payroll),
   });
   return { app, identity, payroll, advisor };
@@ -74,6 +76,18 @@ describe('protected routes', () => {
   it('rejects /api/payroll/records without a bearer token (401)', async () => {
     const res = await request(setup().app).get('/api/payroll/records');
     expect(res.status).toBe(401);
+  });
+
+  it('forwards /api/explain under the token identity', async () => {
+    const { app, advisor } = setup();
+    const res = await request(app)
+      .post('/api/explain')
+      .set(bearer('good-token'))
+      .send({ component: 'hra', userId: 'mallory' });
+
+    expect(res.status).toBe(200);
+    expect(res.body.component).toBe('hra');
+    expect(advisor.explainCalls[0]?.userId).toBe('alice');
   });
 
   it('composes upload: store (Payroll) then extract (Advisor) under the token identity', async () => {

@@ -68,4 +68,14 @@ describe('HttpAdvisorGateway', () => {
     expect(res.answer).toBe('a');
     expect(headersOf(fetchImpl)['X-User-Id']).toBe('alice');
   });
+
+  it('explains with the propagated identity', async () => {
+    const fetchImpl = vi.fn(async () =>
+      json({ component: 'hra', explanation: 'e', groundedOn: { payrollRecordIds: ['r1'], documentIds: [] } }),
+    );
+    const res = await new HttpAdvisorGateway(cfg(fetchImpl)).explain('alice', { component: 'hra' });
+    expect(res.component).toBe('hra');
+    expect(fetchImpl.mock.calls[0]![0]).toBe('http://svc/advisor/explain');
+    expect(headersOf(fetchImpl)['X-User-Id']).toBe('alice');
+  });
 });
