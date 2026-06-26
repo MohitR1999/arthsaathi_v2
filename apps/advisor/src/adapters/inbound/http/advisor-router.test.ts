@@ -5,6 +5,7 @@ import { createApp } from '../../../app';
 import { AnswerQuestion } from '../../../application/usecases/answer-question';
 import { ExplainComponent } from '../../../application/usecases/explain-component';
 import { ExtractPayslip } from '../../../application/usecases/extract-payslip';
+import { SimulateTax } from '../../../application/usecases/simulate-tax';
 import { FakeLlmGateway } from '../../../test/fakes/fake-llm-gateway';
 import { FakePayrollGateway } from '../../../test/fakes/fake-payroll-gateway';
 
@@ -23,6 +24,7 @@ function buildTestApp() {
     extractPayslip: new ExtractPayslip(payroll, llm),
     answerQuestion: new AnswerQuestion(payroll, llm),
     explainComponent: new ExplainComponent(payroll, llm),
+    simulateTax: new SimulateTax(payroll),
     internalToken: INTERNAL,
   });
 }
@@ -64,5 +66,15 @@ describe('Advisor inbound HTTP', () => {
     expect(res.body.component).toBe('hra');
     expect(res.body.explanation).toContain('house-rent');
     expect(res.body.groundedOn.payrollRecordIds).toEqual(['rec-9']);
+  });
+
+  it('simulates tax savings deterministically', async () => {
+    const res = await request(buildTestApp())
+      .post('/advisor/simulate-tax')
+      .set(headers('alice'))
+      .send({ additional80C: 150000 });
+    expect(res.status).toBe(200);
+    expect(res.body.delta).toBeGreaterThanOrEqual(0);
+    expect(res.body.assumptions).toContain('Old tax regime');
   });
 });

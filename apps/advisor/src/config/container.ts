@@ -4,6 +4,7 @@ import { LlmClientGateway } from '../adapters/outbound/http/llm-gateway';
 import { AnswerQuestion } from '../application/usecases/answer-question';
 import { ExplainComponent } from '../application/usecases/explain-component';
 import { ExtractPayslip } from '../application/usecases/extract-payslip';
+import { SimulateTax } from '../application/usecases/simulate-tax';
 import type { Container } from '../app';
 
 export interface AdvisorConfig {
@@ -27,6 +28,7 @@ export function buildContainer(config: AdvisorConfig): Container {
     extractPayslip: new ExtractPayslip(payroll, llm),
     answerQuestion: new AnswerQuestion(payroll, llm),
     explainComponent: new ExplainComponent(payroll, llm),
+    simulateTax: new SimulateTax(payroll),
     internalToken: config.internalToken,
   };
 }

@@ -1,14 +1,21 @@
-import { explainRequestSchema, extractRequestSchema, qaRequestSchema } from '@arthsaathi/contracts';
+import {
+  explainRequestSchema,
+  extractRequestSchema,
+  qaRequestSchema,
+  simulateTaxRequestSchema,
+} from '@arthsaathi/contracts';
 import { asyncHandler, getUserId, internalAuth, requireUser } from '@arthsaathi/shared';
 import { Router } from 'express';
 import type { AnswerQuestion } from '../../../application/usecases/answer-question';
 import type { ExplainComponent } from '../../../application/usecases/explain-component';
 import type { ExtractPayslip } from '../../../application/usecases/extract-payslip';
+import type { SimulateTax } from '../../../application/usecases/simulate-tax';
 
 export interface AdvisorRouterDeps {
   extractPayslip: ExtractPayslip;
   answerQuestion: AnswerQuestion;
   explainComponent: ExplainComponent;
+  simulateTax: SimulateTax;
   internalToken: string;
 }
 
@@ -38,6 +45,14 @@ export function buildAdvisorRouter(deps: AdvisorRouterDeps): Router {
     asyncHandler(async (req, res) => {
       const { component, payrollRecordId } = explainRequestSchema.parse(req.body);
       res.json(await deps.explainComponent.execute(getUserId(res), component, payrollRecordId));
+    }),
+  );
+
+  router.post(
+    '/advisor/simulate-tax',
+    asyncHandler(async (req, res) => {
+      const { additional80C, otherAssumptions } = simulateTaxRequestSchema.parse(req.body);
+      res.json(await deps.simulateTax.execute(getUserId(res), additional80C, otherAssumptions));
     }),
   );
 

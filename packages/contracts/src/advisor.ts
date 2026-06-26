@@ -48,3 +48,18 @@ export const explainResponseSchema = z.object({
   groundedOn: groundedOnSchema,
 });
 export type ExplainResponse = z.infer<typeof explainResponseSchema>;
+
+/** `POST /advisor/simulate-tax` — estimate the impact of additional 80C investment. */
+export const simulateTaxRequestSchema = z.object({
+  additional80C: z.number().nonnegative().optional(),
+  otherAssumptions: z.array(z.string()).optional(),
+});
+export type SimulateTaxRequest = z.infer<typeof simulateTaxRequestSchema>;
+
+export const simulateTaxResponseSchema = z.object({
+  current: z.number(),
+  projected: z.number(),
+  delta: z.number(),
+  assumptions: z.array(z.string()),
+});
+export type SimulateTaxResponse = z.infer<typeof simulateTaxResponseSchema>;
