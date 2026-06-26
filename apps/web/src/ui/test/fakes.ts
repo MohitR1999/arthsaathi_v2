@@ -19,6 +19,7 @@ export function buildFakeServices(overrides: Partial<Services> = {}): Services {
   return {
     tokens: new MemoryTokenStore(),
     loginUser: async () => ({ accessToken: 'tok-test', userId: 'emp-1', expiresAt: 'x' }),
+    getPayrollRecords: async () => [],
     ...overrides,
   };
 }
