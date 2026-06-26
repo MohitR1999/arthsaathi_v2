@@ -141,10 +141,10 @@ outside `container.ts` knows the concrete infra.
 
 | Test kind | What it covers | Doubles used | Tooling |
 |-----------|----------------|--------------|---------|
-| **Use-case / domain** *(the majority)* | business logic, grounding, sim math, ownership rules | in-memory fake outbound adapters | plain Jest, no I/O |
-| **Outbound adapter** | Mongo repo / HTTP gateway honour their port | real Mongo (memory-server) / stub HTTP | Jest + `mongodb-memory-server` / MSW-node |
-| **Inbound adapter (HTTP)** | routing, validation, status, auth middleware, identity propagation | real use cases + fake outbound (or full wire) | Jest + supertest |
-| **Port contract** | fake **and** real adapter behave identically (esp. ownership → 404) | run one suite against both | Jest |
+| **Use-case / domain** *(the majority)* | business logic, grounding, sim math, ownership rules | in-memory fake outbound adapters | plain Vitest, no I/O |
+| **Outbound adapter** | Mongo repo / HTTP gateway honour their port | real Mongo (memory-server) / stub HTTP | Vitest + `mongodb-memory-server` / MSW-node |
+| **Inbound adapter (HTTP)** | routing, validation, status, auth middleware, identity propagation | real use cases + fake outbound (or full wire) | Vitest + supertest |
+| **Port contract** | fake **and** real adapter behave identically (esp. ownership → 404) | run one suite against both | Vitest |
 
 The use-case ring is pure and fast, so strict TDD runs there: write a failing use-case test with
 an in-memory repo, make it green, refactor — no Mongo, no Express, no HTTP. Adapters get their
@@ -192,9 +192,10 @@ apps/web/src/
   gateway + in-memory token store — assert token persisted, errors surfaced. No React.
 - **Adapter tests:** `HttpAuthGateway` against **MSW** (Bearer attach, error mapping, 401 clears
   token); `LocalStorageTokenStore` unit.
-- **UI tests (RTL):** render pages with a test `ServicesContext` providing **fake use cases**
-  (fast, deterministic) — *or* the real container + MSW for an integration-style test. Both
-  supported by `renderWithProviders`.
+- **Component tests (RTL, co-located):** render a page/component beside its source with a test
+  `ServicesContext` providing **fake use cases** (fast, deterministic).
+- **Route integration tests (RTL + MSW, in `apps/web/tests/`):** drive a whole route through the
+  real container against MSW. Both tiers are supported by `renderWithProviders`. (See `04-frontend.md`.)
 
 ## Reconciling with "minimum code"
 
@@ -217,6 +218,6 @@ without touching business logic, and a privacy invariant encoded in the type sys
 ## Constraints — unchanged
 
 Hexagonal is purely internal structuring. Still: Turborepo + Yarn (`@arthsaathi/*`), Vite +
-React + react-router, 4 Express services, MongoDB, Jest + supertest + RTL + MSW, docker-compose
+React + react-router, 4 Express services, MongoDB, Vitest + supertest + RTL + MSW, docker-compose
 only, deterministic mock LLM, strict TDD with minimum code. Nothing in the external contracts,
 ports list, infra, or milestones changes — only the inside of each service does.

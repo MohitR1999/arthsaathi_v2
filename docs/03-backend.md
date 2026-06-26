@@ -1,6 +1,6 @@
 # 03 — Backend (4 microservices)
 
-Stack per service: Node 24 + TypeScript + Express + Jest + supertest. Strict TDD, minimum code.
+Stack per service: Node 24 + TypeScript + Express + Vitest + supertest. Strict TDD, minimum code.
 Each service is built with **hexagonal architecture** — see `06-hexagonal-architecture.md` for
 the full pattern; this doc gives each service's external contracts and the data model.
 

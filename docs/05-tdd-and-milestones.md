@@ -16,12 +16,13 @@ Rules:
 
 | Ring | Tooling | Notes |
 |------|---------|-------|
-| **Use-case / domain** *(the bulk)* | Jest (pure) | use cases with in-memory fake outbound adapters; sim math, grounding, checklist, ownership rules — no I/O |
-| **Outbound adapter** | Jest + `mongodb-memory-server` / MSW-node | Mongo repos & HTTP gateways honour their port |
-| **Inbound adapter (backend)** | Jest + supertest | routing, validation, status, `internalAuth`/`requireUser`, identity injection |
-| **Port contract** | Jest | same suite vs fake **and** real adapter — locks parity (esp. ownership → 404) |
-| **Frontend use cases** | Jest (pure) | `loginUser`, etc. with fake gateways/token store — no React |
-| **Frontend adapters + UI** | Jest + RTL + **MSW** | `Http*Gateway` via MSW; pages via `renderWithProviders`; `@swc/jest`, jsdom |
+| **Use-case / domain** *(the bulk)* | Vitest (pure) | use cases with in-memory fake outbound adapters; sim math, grounding, checklist, ownership rules — no I/O |
+| **Outbound adapter** | Vitest + `mongodb-memory-server` / MSW-node | Mongo repos & HTTP gateways honour their port |
+| **Inbound adapter (backend)** | Vitest + supertest | routing, validation, status, `internalAuth`/`requireUser`, identity injection |
+| **Port contract** | Vitest | same suite vs fake **and** real adapter — locks parity (esp. ownership → 404) |
+| **Frontend use cases** | Vitest (pure) | `loginUser`, etc. with fake gateways/token store — no React |
+| **Frontend component** *(co-located)* | Vitest + RTL | each component/page in isolation with fake services; states, form wiring, error branches |
+| **Frontend route integration** *(`apps/web/tests/`)* | Vitest + RTL + **MSW** | whole route via real container; `Http*Gateway` + router + guards + Bearer/error; jsdom |
 
 Coverage thresholds enforced in M8.
 
@@ -89,7 +90,7 @@ Chat thread + input; `POST /api/qa`; shows `groundedOn` / assumptions.
 *(M4–M7 each = backend slice + FE hook + MSW handler + thin component + page test.)*
 
 ### M8 — Hardening
-zod runtime validation at all boundaries, error envelope everywhere, logger, Jest coverage
+zod runtime validation at all boundaries, error envelope everywhere, logger, Vitest coverage
 thresholds, single `yarn turbo run lint typecheck test build` gate green.
 
 ## End-to-end verification (manual)

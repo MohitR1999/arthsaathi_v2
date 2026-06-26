@@ -1,6 +1,6 @@
 # 04 — Frontend (`apps/web`)
 
-Vite + React + TypeScript + react-router. Tested with Jest + React Testing Library. Talks
+Vite + React + TypeScript + react-router. Tested with Vitest + React Testing Library. Talks
 **only** to the BFF (`VITE_BFF_URL`, default `http://localhost:4000`). Auth is a Bearer token
 from `POST /api/login`. The frontend **never** sends a `userId` for data fetches — the BFF
 derives identity from the token (user isolation guaranteed server-side).
@@ -12,8 +12,9 @@ adapter*, the use-case core is plain TS with no React/`fetch`/`localStorage`.
 
 ```
 apps/web/
-├─ index.html  package.json  tsconfig.json  vite.config.ts  jest.config.ts
+├─ index.html  package.json  tsconfig.json  vite.config.ts  vitest.config.ts
 ├─ .env (VITE_BFF_URL=http://localhost:4000)   .env.test
+├─ tests/               # FULL-ROUTE INTEGRATION TESTS (real container + MSW), separate from src/
 └─ src/
    ├─ main.tsx            # ReactDOM root → ui/providers + RouterProvider
    ├─ setupTests.ts       # jest-dom + MSW server lifecycle
@@ -110,19 +111,37 @@ cases, never `fetch`.**
 - **DI:** `config/container.ts` builds `baseClient` + gateways + `LocalStorageTokenStore` + use
   cases; `ui/providers` exposes them via `ServicesContext`. Tests inject a container of fakes.
 
-## Jest + RTL on Vite
+## Vitest + RTL on Vite
 
-- **Transformer `@swc/jest`** (fast; no Babel chain; type-checking delegated to `tsc --noEmit`).
-- **`testEnvironment: jsdom`.**
-- **`import.meta.env`** is the main friction point: isolate all env access in `src/env.ts`
-  (`export const env = { BFF_URL: import.meta.env.VITE_BFF_URL ?? 'http://localhost:4000' }`)
-  with a fallback to `process.env` under test, set via Jest `setupFiles`. One module to mock.
-- **Network: MSW** (recommended over manual `jest.mock`). Tests exercise the **real**
+- **Vitest** transforms TS/TSX natively via esbuild (fast; no Babel chain; type-checking delegated
+  to `tsc --noEmit`). It reuses Vite's config, so `import.meta.env` and aliases just work.
+- **`environment: 'jsdom'`.**
+- **`import.meta.env`** is read in one place — `src/config/env.ts`
+  (`export const env = { BFF_URL: import.meta.env.VITE_BFF_URL ?? 'http://localhost:4000' }`).
+  Vitest evaluates this through Vite, so `.env.test` supplies the test value; no mocking needed.
+- **Network: MSW** (recommended over manual `vi.mock`). Tests exercise the **real**
   `client.ts` + endpoints + query hooks against intercepted HTTP, so the typed client + Bearer
   + error logic are covered. Handlers double as living API docs; flip happy/error per test with
   `server.use(...)`. `setupTests.ts`: `server.listen()` / `resetHandlers()` / `close()`.
 - `renderWithProviders.tsx`: wraps `QueryClientProvider` (fresh client per test, `retry:false`,
   `gcTime:0`), `AuthContext.Provider`, and `RouterProvider`/`createMemoryRouter`.
+
+## Two tiers of UI tests (write both)
+
+Every UI feature gets **two** kinds of test:
+
+1. **Component tests — in isolation, co-located.** Live **alongside the component**
+   (`Foo.tsx` → `Foo.test.tsx` in the same folder). Render a single component/page with **fake
+   services** (a test `ServicesContext`) and assert its own behaviour: rendering states, form
+   wiring, prop/callback handling, loading/error branches. Fast and deterministic; no network.
+2. **Route integration tests — full route, in `apps/web/tests/`.** Live in the top-level
+   **`apps/web/tests/`** directory (separate from `src/`). Drive a **whole route** end-to-end
+   through the **real container** (real use cases + `Http*Gateway` + `baseClient`) against **MSW**,
+   exercising router + guards + hooks + typed client + Bearer/error handling together
+   (e.g. *navigate to `/login` → submit → land on `/`*; *protected route without token → redirect*).
+
+Component tests prove a unit renders/behaves correctly; integration tests prove a route actually
+works wired up. Both run under the single Vitest config (`environment: 'jsdom'`).
 
 ## TDD order & thin components (by ring)
 
@@ -130,9 +149,11 @@ Core-out, one red→green→refactor per step:
 1. **Use cases (pure)** — `loginUser`, then others — with fake gateways + in-memory `TokenStore`.
 2. **Adapters** — `LocalStorageTokenStore` (unit); `baseClient` + `Http*Gateway` against **MSW**
    (Bearer attach, 401 clears token, error mapping).
-3. **UI** — `ProtectedRoute` redirect → `LoginPage` (form → mutation → navigate) →
-   `DashboardPage` → remaining pages, each rendered via `renderWithProviders` (fake services for
-   logic-focused tests, real container + MSW for integration-style tests).
+3. **UI (two tiers, see above)** — for each piece write a **co-located component test**
+   (`*.test.tsx` beside the component, fake services) **and** a **route integration test** in
+   `apps/web/tests/` (real container + MSW). Order: `ProtectedRoute` redirect → `LoginPage`
+   (form → mutation → navigate) → `DashboardPage` → remaining pages, each rendered via
+   `renderWithProviders`.
 
 Representative tests:
 ```tsx
@@ -147,7 +168,7 @@ test('redirects to /login when no token', () => {
   expect(screen.queryByText('secret')).not.toBeInTheDocument();
 });
 
-// LoginPage.test.tsx
+// apps/web/tests/login.integration.test.tsx  (full-route, real container + MSW)
 test('logs in, persists token, lands on dashboard', async () => {
   server.use(http.post('*/api/login', () => HttpResponse.json({ accessToken: 'tok_123' })));
   renderWithProviders(<App />, { route: '/login' });
@@ -176,7 +197,7 @@ export function LoginPage() {
 
 Login + token persistence + protected dashboard shell — the smallest end-to-end path proving
 core, adapters, UI, env, and the test infra. Build order (core-out): scaffold `apps/web` +
-jest/MSW → `config/env.ts` → `core/ports` (`TokenStore`, `AuthGateway`) + `loginUser` use case
+vitest/MSW → `config/env.ts` → `core/ports` (`TokenStore`, `AuthGateway`) + `loginUser` use case
 (pure test) → `LocalStorageTokenStore` + `baseClient` + `HttpAuthGateway` (MSW tests) →
 `config/container.ts` + `ServicesContext`/`AuthProvider` → `ProtectedRoute` → router + layouts +
 `LoginPage` + placeholder `DashboardPage` → full-flow login test green → reload-persistence test

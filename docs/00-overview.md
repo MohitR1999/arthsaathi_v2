@@ -67,8 +67,8 @@ to a local Ollama later is a config-only change (`LLM_BASE_URL`).
 | Concern        | Choice |
 |----------------|--------|
 | Monorepo       | Turborepo + **Yarn** workspaces (`@arthsaathi/*`) |
-| Frontend       | Vite + React + TypeScript + react-router; Jest + React Testing Library |
-| Backend        | 4 microservices, Node + TypeScript + **Express**; Jest + supertest |
+| Frontend       | Vite + React + TypeScript + react-router; Vitest + React Testing Library |
+| Backend        | 4 microservices, Node + TypeScript + **Express**; Vitest + supertest |
 | Persistence    | **MongoDB** |
 | Deploy (local) | **docker-compose** only (no Terraform for now) |
 | Architecture   | **Hexagonal (ports & adapters)** per service — core has no infra dependency |
@@ -78,7 +78,7 @@ to a local Ollama later is a config-only change (`LLM_BASE_URL`).
 
 1. `00-overview.md` — this file
 2. `01-architecture.md` — services, data flow, privacy model
-3. `02-monorepo-tooling.md` — repo layout, Yarn/Turbo/TS/Jest, docker-compose
+3. `02-monorepo-tooling.md` — repo layout, Yarn/Turbo/TS/Vitest, docker-compose
 4. `03-backend.md` — service contracts, Mongo model, advisor/LLM design, security
 5. `04-frontend.md` — routes, API client, state, RTL/MSW testing
 6. `05-tdd-and-milestones.md` — TDD workflow and the milestone build order

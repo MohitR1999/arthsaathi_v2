@@ -53,7 +53,7 @@ calls `app.listen()`. The domain + application core imports no infrastructure.
     "engines": { "node": ">=24" }
   }
   ```
-- `.yarnrc.yml`: `nodeLinker: node-modules` (most compatible with Jest, ts/swc, Docker builds;
+- `.yarnrc.yml`: `nodeLinker: node-modules` (most compatible with Vitest, Docker builds;
   avoids PnP friction for a first build).
 - Internal deps use the workspace protocol, e.g. `"@arthsaathi/contracts": "workspace:^"`.
 - `turbo` is invoked through yarn scripts (`yarn build` → `turbo run build`, etc.).
@@ -96,14 +96,18 @@ calls `app.listen()`. The domain + application core imports no infrastructure.
   the variant it needs.
 - Single root `.prettierrc.json`.
 
-## Jest strategy — `@swc/jest`
+## Vitest strategy
 
-- Use **`@swc/jest`** (not `ts-jest`) for transforms: much faster, no per-file type-checking
-  in the hot test loop. Type-safety is enforced separately by the `typecheck` task
-  (`tsc --noEmit`) — a clean separation that keeps red→green cycles fast.
-- Services: `testEnvironment: node`. Web: `jsdom` + `setupTests.ts` importing
-  `@testing-library/jest-dom`.
-- `@arthsaathi/*` packages resolve via the workspace; add `moduleNameMapper` only if needed.
+- Use **Vitest** as the single test runner across the whole monorepo (a drop-in for Jest:
+  jest-compatible `describe/it/expect`, `vi` for mocking). It transforms TS natively via esbuild —
+  no `@swc/jest`/`ts-jest` and no per-file type-checking in the hot test loop. Type-safety is
+  enforced separately by the `typecheck` task (`tsc --noEmit`) — a clean separation that keeps
+  red→green cycles fast.
+- Each workspace owns a `vitest.config.ts`. Services: `environment: 'node'` (+ supertest). Web:
+  `environment: 'jsdom'` + `setupFiles` importing `@testing-library/jest-dom` (the matcher lib,
+  which works under Vitest) and wiring the MSW server lifecycle.
+- `@arthsaathi/*` packages resolve via the workspace; add a Vite `resolve.alias` only if needed.
+- Coverage via `@vitest/coverage-v8`; thresholds enforced in M8.
 
 ## Shared packages — contracts without coupling
 
