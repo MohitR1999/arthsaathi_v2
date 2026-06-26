@@ -1,4 +1,6 @@
 import type {
+  ChecklistRequest,
+  ChecklistResponse,
   ExplainRequest,
   ExplainResponse,
   ExtractResponse,
@@ -55,5 +57,15 @@ export class HttpAdvisorGateway implements AdvisorGateway {
     });
     if (!res.ok) throw new Error(`advisor simulateTax failed: ${res.status}`);
     return (await res.json()) as SimulateTaxResponse;
+  }
+
+  async checklist(userId: string, req: ChecklistRequest): Promise<ChecklistResponse> {
+    const res = await this.doFetch(`${this.config.baseUrl}/advisor/checklist`, {
+      method: 'POST',
+      headers: internalHeaders(this.config.internalToken, userId),
+      body: JSON.stringify(req),
+    });
+    if (!res.ok) throw new Error(`advisor checklist failed: ${res.status}`);
+    return (await res.json()) as ChecklistResponse;
   }
 }

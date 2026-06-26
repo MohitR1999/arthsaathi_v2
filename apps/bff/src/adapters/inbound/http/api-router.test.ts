@@ -3,9 +3,12 @@ import { describe, expect, it } from 'vitest';
 import { createApp } from '../../../app';
 import { buildPayrollRecord } from '@arthsaathi/test-utils';
 import { AskQuestion } from '../../../application/usecases/ask-question';
+import { BuildChecklist } from '../../../application/usecases/build-checklist';
 import { ExplainComponent } from '../../../application/usecases/explain-component';
+import { GetDeclarations } from '../../../application/usecases/get-declarations';
 import { GetPayrollRecords } from '../../../application/usecases/get-payroll-records';
 import { LoginUser } from '../../../application/usecases/login-user';
+import { SaveDeclaration } from '../../../application/usecases/save-declaration';
 import { SimulateTax } from '../../../application/usecases/simulate-tax';
 import { UploadPayslip } from '../../../application/usecases/upload-payslip';
 import { FakeAdvisorGateway } from '../../../test/fakes/fake-advisor-gateway';
@@ -23,7 +26,10 @@ function setup() {
     askQuestion: new AskQuestion(advisor),
     explainComponent: new ExplainComponent(advisor),
     simulateTax: new SimulateTax(advisor),
+    buildChecklist: new BuildChecklist(advisor),
     getPayrollRecords: new GetPayrollRecords(payroll),
+    getDeclarations: new GetDeclarations(payroll),
+    saveDeclaration: new SaveDeclaration(payroll),
   });
   return { app, identity, payroll, advisor };
 }
@@ -102,6 +108,31 @@ describe('protected routes', () => {
     expect(res.status).toBe(200);
     expect(res.body.delta).toBe(31200);
     expect(advisor.simulateCalls[0]?.userId).toBe('alice');
+  });
+
+  it('forwards /api/checklist under the token identity', async () => {
+    const { app, advisor } = setup();
+    const res = await request(app).post('/api/checklist').set(bearer('good-token')).send({});
+
+    expect(res.status).toBe(200);
+    expect(res.body.items[0].item).toBe('Section 80C');
+    expect(advisor.checklistCalls[0]?.userId).toBe('alice');
+  });
+
+  it('saves and lists declarations under the token identity', async () => {
+    const { app, payroll } = setup();
+    const declared = { sec80C: 150000, sec80D: 0, hraClaim: 0, homeLoanInterest: 0 };
+
+    const saved = await request(app)
+      .post('/api/declarations')
+      .set(bearer('good-token'))
+      .send({ financialYear: '2024-25', declared });
+    expect(saved.status).toBe(201);
+    expect(payroll.saveDeclarationCalls[0]?.userId).toBe('alice');
+
+    const list = await request(app).get('/api/declarations').set(bearer('good-token'));
+    expect(list.status).toBe(200);
+    expect(Array.isArray(list.body.declarations)).toBe(true);
   });
 
   it('composes upload: store (Payroll) then extract (Advisor) under the token identity', async () => {

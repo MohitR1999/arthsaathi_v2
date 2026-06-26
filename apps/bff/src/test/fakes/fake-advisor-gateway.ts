@@ -1,4 +1,6 @@
 import type {
+  ChecklistRequest,
+  ChecklistResponse,
   ExplainRequest,
   ExplainResponse,
   ExtractResponse,
@@ -15,6 +17,7 @@ export class FakeAdvisorGateway implements AdvisorGateway {
   readonly askCalls: Array<{ userId: string; req: QaRequest }> = [];
   readonly explainCalls: Array<{ userId: string; req: ExplainRequest }> = [];
   readonly simulateCalls: Array<{ userId: string; req: SimulateTaxRequest }> = [];
+  readonly checklistCalls: Array<{ userId: string; req: ChecklistRequest }> = [];
 
   async extract(userId: string, documentId: string): Promise<ExtractResponse> {
     this.extractCalls.push({ userId, documentId });
@@ -42,5 +45,21 @@ export class FakeAdvisorGateway implements AdvisorGateway {
   async simulateTax(userId: string, req: SimulateTaxRequest): Promise<SimulateTaxResponse> {
     this.simulateCalls.push({ userId, req });
     return { current: 117000, projected: 85800, delta: 31200, assumptions: ['Old tax regime'] };
+  }
+
+  async checklist(userId: string, req: ChecklistRequest): Promise<ChecklistResponse> {
+    this.checklistCalls.push({ userId, req });
+    return {
+      financialYear: '2024-25',
+      items: [
+        {
+          item: 'Section 80C',
+          requiredProof: 'Investment proofs',
+          declaredAmount: 150000,
+          evidenceSeenInPayslip: true,
+          status: 'verified',
+        },
+      ],
+    };
   }
 }

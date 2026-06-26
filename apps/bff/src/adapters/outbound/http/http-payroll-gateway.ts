@@ -1,7 +1,9 @@
 import type {
   PayrollRecord,
+  SaveDeclarationRequest,
   StoreDocumentRequest,
   StoreDocumentResponse,
+  TaxDeclaration,
 } from '@arthsaathi/contracts';
 import type { PayrollGateway } from '../../../application/ports/outbound/payroll-gateway';
 import { type HttpGatewayConfig, internalHeaders } from './http-config';
@@ -30,5 +32,24 @@ export class HttpPayrollGateway implements PayrollGateway {
     if (!res.ok) throw new Error(`payroll getRecords failed: ${res.status}`);
     const body = (await res.json()) as { records: PayrollRecord[] };
     return body.records;
+  }
+
+  async getDeclarations(userId: string): Promise<TaxDeclaration[]> {
+    const res = await this.doFetch(`${this.config.baseUrl}/payroll/declarations`, {
+      headers: internalHeaders(this.config.internalToken, userId),
+    });
+    if (!res.ok) throw new Error(`payroll getDeclarations failed: ${res.status}`);
+    const body = (await res.json()) as { declarations: TaxDeclaration[] };
+    return body.declarations;
+  }
+
+  async saveDeclaration(userId: string, req: SaveDeclarationRequest): Promise<TaxDeclaration> {
+    const res = await this.doFetch(`${this.config.baseUrl}/payroll/declarations`, {
+      method: 'POST',
+      headers: internalHeaders(this.config.internalToken, userId),
+      body: JSON.stringify(req),
+    });
+    if (!res.ok) throw new Error(`payroll saveDeclaration failed: ${res.status}`);
+    return (await res.json()) as TaxDeclaration;
   }
 }

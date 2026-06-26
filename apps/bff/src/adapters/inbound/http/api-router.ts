@@ -1,7 +1,9 @@
 import {
+  checklistRequestSchema,
   explainRequestSchema,
   loginRequestSchema,
   qaRequestSchema,
+  saveDeclarationRequestSchema,
   simulateTaxRequestSchema,
   uploadPayslipRequestSchema,
 } from '@arthsaathi/contracts';
@@ -10,9 +12,12 @@ import cors from 'cors';
 import { Router } from 'express';
 import type { IdentityGateway } from '../../../application/ports/outbound/identity-gateway';
 import type { AskQuestion } from '../../../application/usecases/ask-question';
+import type { BuildChecklist } from '../../../application/usecases/build-checklist';
 import type { ExplainComponent } from '../../../application/usecases/explain-component';
+import type { GetDeclarations } from '../../../application/usecases/get-declarations';
 import type { GetPayrollRecords } from '../../../application/usecases/get-payroll-records';
 import type { LoginUser } from '../../../application/usecases/login-user';
+import type { SaveDeclaration } from '../../../application/usecases/save-declaration';
 import type { SimulateTax } from '../../../application/usecases/simulate-tax';
 import type { UploadPayslip } from '../../../application/usecases/upload-payslip';
 import { requireAuth } from './require-auth';
@@ -24,7 +29,10 @@ export interface ApiRouterDeps {
   askQuestion: AskQuestion;
   explainComponent: ExplainComponent;
   simulateTax: SimulateTax;
+  buildChecklist: BuildChecklist;
   getPayrollRecords: GetPayrollRecords;
+  getDeclarations: GetDeclarations;
+  saveDeclaration: SaveDeclaration;
 }
 
 /** The only public surface. Auth resolved once here; identity injected downstream. */
@@ -78,11 +86,37 @@ export function buildApiRouter(deps: ApiRouterDeps): Router {
     }),
   );
 
+  router.post(
+    '/api/checklist',
+    auth,
+    asyncHandler(async (req, res) => {
+      const body = checklistRequestSchema.parse(req.body);
+      res.json(await deps.buildChecklist.execute(getUserId(res), body));
+    }),
+  );
+
   router.get(
     '/api/payroll/records',
     auth,
     asyncHandler(async (_req, res) => {
       res.json({ records: await deps.getPayrollRecords.execute(getUserId(res)) });
+    }),
+  );
+
+  router.get(
+    '/api/declarations',
+    auth,
+    asyncHandler(async (_req, res) => {
+      res.json({ declarations: await deps.getDeclarations.execute(getUserId(res)) });
+    }),
+  );
+
+  router.post(
+    '/api/declarations',
+    auth,
+    asyncHandler(async (req, res) => {
+      const body = saveDeclarationRequestSchema.parse(req.body);
+      res.status(201).json(await deps.saveDeclaration.execute(getUserId(res), body));
     }),
   );
 

@@ -46,6 +46,22 @@ describe('HttpPayrollGateway', () => {
     expect(fetchImpl.mock.calls[0]![0]).toBe('http://svc/payroll/records');
     expect(headersOf(fetchImpl)['X-User-Id']).toBe('alice');
   });
+
+  it('lists declarations and saves one with the propagated identity', async () => {
+    const decl = { financialYear: '2024-25', declared: { sec80C: 1, sec80D: 0, hraClaim: 0, homeLoanInterest: 0 }, updatedAt: 'x' };
+
+    const listFetch = vi.fn(async () => json({ declarations: [decl] }));
+    expect((await new HttpPayrollGateway(cfg(listFetch)).getDeclarations('alice'))[0]?.financialYear).toBe('2024-25');
+    expect(listFetch.mock.calls[0]![0]).toBe('http://svc/payroll/declarations');
+
+    const saveFetch = vi.fn(async () => json(decl));
+    await new HttpPayrollGateway(cfg(saveFetch)).saveDeclaration('alice', {
+      financialYear: '2024-25',
+      declared: decl.declared,
+    });
+    expect(saveFetch.mock.calls[0]![1]!.method).toBe('POST');
+    expect(headersOf(saveFetch)['X-User-Id']).toBe('alice');
+  });
 });
 
 describe('HttpAdvisorGateway', () => {
@@ -86,6 +102,14 @@ describe('HttpAdvisorGateway', () => {
     const res = await new HttpAdvisorGateway(cfg(fetchImpl)).simulateTax('alice', { additional80C: 150000 });
     expect(res.delta).toBe(31200);
     expect(fetchImpl.mock.calls[0]![0]).toBe('http://svc/advisor/simulate-tax');
+    expect(headersOf(fetchImpl)['X-User-Id']).toBe('alice');
+  });
+
+  it('builds a checklist with the propagated identity', async () => {
+    const fetchImpl = vi.fn(async () => json({ financialYear: '2024-25', items: [] }));
+    const res = await new HttpAdvisorGateway(cfg(fetchImpl)).checklist('alice', {});
+    expect(res.financialYear).toBe('2024-25');
+    expect(fetchImpl.mock.calls[0]![0]).toBe('http://svc/advisor/checklist');
     expect(headersOf(fetchImpl)['X-User-Id']).toBe('alice');
   });
 });
