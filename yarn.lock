@@ -5,6 +5,20 @@ __metadata:
   version: 8
   cacheKey: 10c0
 
+"@arthsaathi/contracts@workspace:packages/contracts":
+  version: 0.0.0-use.local
+  resolution: "@arthsaathi/contracts@workspace:packages/contracts"
+  dependencies:
+    "@arthsaathi/eslint-config": "workspace:^"
+    "@arthsaathi/tsconfig": "workspace:^"
+    "@types/node": "npm:22.10.2"
+    eslint: "npm:9.17.0"
+    typescript: "npm:5.7.2"
+    vitest: "npm:2.1.8"
+    zod: "npm:3.24.1"
+  languageName: unknown
+  linkType: soft
+
 "@arthsaathi/eslint-config@workspace:^, @arthsaathi/eslint-config@workspace:packages/eslint-config":
   version: 0.0.0-use.local
   resolution: "@arthsaathi/eslint-config@workspace:packages/eslint-config"
@@ -3811,5 +3825,12 @@ __metadata:
   version: 0.1.0
   resolution: "yocto-queue@npm:0.1.0"
   checksum: 10c0/dceb44c28578b31641e13695d200d34ec4ab3966a5729814d5445b194933c096b7ced71494ce53a0e8820685d1d010df8b2422e5bf2cdea7e469d97ffbea306f
+  languageName: node
+  linkType: hard
+
+"zod@npm:3.24.1":
+  version: 3.24.1
+  resolution: "zod@npm:3.24.1"
+  checksum: 10c0/0223d21dbaa15d8928fe0da3b54696391d8e3e1e2d0283a1a070b5980a1dbba945ce631c2d1eccc088fdbad0f2dfa40155590bf83732d3ac4fcca2cc9237591b
   languageName: node
   linkType: hard
