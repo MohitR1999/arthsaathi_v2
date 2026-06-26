@@ -1,0 +1,7 @@
+.git
+**/node_modules
+**/dist
+**/coverage
+**/.turbo
+.yarn/cache
+.yarn/install-state.gz
