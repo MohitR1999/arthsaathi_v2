@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { type ReactNode, createContext, useCallback, useContext, useState } from 'react';
+import { type ReactNode, createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { useServices } from './ServicesContext';
 
 interface AuthContextValue {
@@ -29,6 +29,16 @@ export function AuthProvider({
     queryClient.clear(); // drop cached PII on logout
     setToken(null);
   }, [services, queryClient]);
+
+  // Any 401 from the API logs the user out (the client already cleared the token).
+  useEffect(
+    () =>
+      services.authChannel.onUnauthorized(() => {
+        queryClient.clear();
+        setToken(null);
+      }),
+    [services, queryClient],
+  );
 
   return <AuthContext.Provider value={{ token, login, logout }}>{children}</AuthContext.Provider>;
 }

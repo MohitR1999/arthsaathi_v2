@@ -1,5 +1,6 @@
 import { buildPayslipExtraction } from '@arthsaathi/test-utils';
 import type { Services } from '../../config/container';
+import { createAuthChannel } from '../../core/auth-channel';
 import type { TokenStore } from '../../core/ports/token-store';
 
 export class MemoryTokenStore implements TokenStore {
@@ -19,6 +20,7 @@ export class MemoryTokenStore implements TokenStore {
 export function buildFakeServices(overrides: Partial<Services> = {}): Services {
   return {
     tokens: new MemoryTokenStore(),
+    authChannel: createAuthChannel(),
     loginUser: async () => ({ accessToken: 'tok-test', userId: 'emp-1', expiresAt: 'x' }),
     getPayrollRecords: async () => [],
     uploadPayslip: async () => ({

@@ -48,7 +48,7 @@ describe('baseClient + HttpAuthGateway (MSW)', () => {
     expect(seen).toBe('Bearer tok_123');
   });
 
-  it('clears the token and throws ApiError on 401', async () => {
+  it('clears the token, signals unauthorized, and throws ApiError on 401', async () => {
     server.use(
       http.get('http://bff/secure', () =>
         HttpResponse.json({ error: { code: 'UNAUTHORIZED', message: 'no' } }, { status: 401 }),
@@ -56,9 +56,12 @@ describe('baseClient + HttpAuthGateway (MSW)', () => {
     );
     const tokens = new MemTokenStore();
     tokens.set('stale');
-    const { client } = make(tokens);
+    const onUnauthorized = vi.fn();
+    const client = createBaseClient({ baseUrl: 'http://bff', tokens, onUnauthorized });
+
     await expect(client.request('/secure')).rejects.toBeInstanceOf(ApiError);
     expect(tokens.get()).toBeNull();
+    expect(onUnauthorized).toHaveBeenCalledTimes(1);
   });
 
   it('maps a non-2xx error envelope into ApiError.code', async () => {

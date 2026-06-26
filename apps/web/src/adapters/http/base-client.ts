@@ -30,6 +30,8 @@ export interface BaseClient {
 export function createBaseClient(deps: {
   baseUrl: string;
   tokens: TokenStore;
+  /** Called on any 401 so the app can log the user out. */
+  onUnauthorized?: () => void;
   fetchImpl?: typeof fetch;
 }): BaseClient {
   const doFetch = deps.fetchImpl ?? fetch;
@@ -55,7 +57,10 @@ export function createBaseClient(deps: {
       });
 
       if (!res.ok) {
-        if (res.status === 401) deps.tokens.clear();
+        if (res.status === 401) {
+          deps.tokens.clear();
+          deps.onUnauthorized?.();
+        }
         const envelope = (await res.json().catch(() => undefined)) as
           | { error?: { code?: string; message?: string } }
           | undefined;
