@@ -1,4 +1,4 @@
-import { buildPayslipExtraction } from '@arthsaathi/test-utils';
+import { buildPayrollRecord, buildPayslipExtraction } from '@arthsaathi/test-utils';
 import { describe, expect, it, vi } from 'vitest';
 import { HttpAdvisorGateway } from './http-advisor-gateway';
 import { HttpIdentityGateway } from './http-identity-gateway';
@@ -37,6 +37,14 @@ describe('HttpPayrollGateway', () => {
     expect(res.documentId).toBe('doc-1');
     expect(headersOf(fetchImpl)['X-User-Id']).toBe('alice');
     expect(headersOf(fetchImpl)['X-Internal-Token']).toBe('secret');
+  });
+
+  it('fetches records with the propagated identity and unwraps the array', async () => {
+    const fetchImpl = vi.fn(async () => json({ records: [buildPayrollRecord({ id: 'r1' })] }));
+    const recs = await new HttpPayrollGateway(cfg(fetchImpl)).getRecords('alice');
+    expect(recs.map((r) => r.id)).toEqual(['r1']);
+    expect(fetchImpl.mock.calls[0]![0]).toBe('http://svc/payroll/records');
+    expect(headersOf(fetchImpl)['X-User-Id']).toBe('alice');
   });
 });
 

@@ -4,6 +4,7 @@ import cors from 'cors';
 import { Router } from 'express';
 import type { IdentityGateway } from '../../../application/ports/outbound/identity-gateway';
 import type { AskQuestion } from '../../../application/usecases/ask-question';
+import type { GetPayrollRecords } from '../../../application/usecases/get-payroll-records';
 import type { LoginUser } from '../../../application/usecases/login-user';
 import type { UploadPayslip } from '../../../application/usecases/upload-payslip';
 import { requireAuth } from './require-auth';
@@ -13,6 +14,7 @@ export interface ApiRouterDeps {
   loginUser: LoginUser;
   uploadPayslip: UploadPayslip;
   askQuestion: AskQuestion;
+  getPayrollRecords: GetPayrollRecords;
 }
 
 /** The only public surface. Auth resolved once here; identity injected downstream. */
@@ -45,6 +47,14 @@ export function buildApiRouter(deps: ApiRouterDeps): Router {
     asyncHandler(async (req, res) => {
       const body = qaRequestSchema.parse(req.body);
       res.json(await deps.askQuestion.execute(getUserId(res), body));
+    }),
+  );
+
+  router.get(
+    '/api/payroll/records',
+    auth,
+    asyncHandler(async (_req, res) => {
+      res.json({ records: await deps.getPayrollRecords.execute(getUserId(res)) });
     }),
   );
 

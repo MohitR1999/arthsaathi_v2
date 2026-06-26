@@ -2,6 +2,7 @@ import { HttpAdvisorGateway } from '../adapters/outbound/http/http-advisor-gatew
 import { HttpIdentityGateway } from '../adapters/outbound/http/http-identity-gateway';
 import { HttpPayrollGateway } from '../adapters/outbound/http/http-payroll-gateway';
 import { AskQuestion } from '../application/usecases/ask-question';
+import { GetPayrollRecords } from '../application/usecases/get-payroll-records';
 import { LoginUser } from '../application/usecases/login-user';
 import { UploadPayslip } from '../application/usecases/upload-payslip';
 import type { Container } from '../app';
@@ -33,5 +34,6 @@ export function buildContainer(config: BffConfig): Container {
     loginUser: new LoginUser(identity),
     uploadPayslip: new UploadPayslip(payroll, advisor),
     askQuestion: new AskQuestion(advisor),
+    getPayrollRecords: new GetPayrollRecords(payroll),
   };
 }
