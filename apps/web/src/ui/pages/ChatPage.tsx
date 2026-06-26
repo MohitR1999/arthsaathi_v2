@@ -1,5 +1,6 @@
 import type { QaResponse } from '@arthsaathi/contracts';
 import { useState } from 'react';
+import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '../components/Button';
 import { ErrorBanner } from '../components/ErrorBanner';
 import { Field } from '../components/Field';
@@ -16,7 +17,11 @@ function GroundedOn({ response }: { response: QaResponse }) {
     payrollRecordIds.length ? `records: ${payrollRecordIds.join(', ')}` : null,
     documentIds.length ? `documents: ${documentIds.join(', ')}` : null,
   ].filter(Boolean);
-  return <p>Grounded on {parts.length ? parts.join('; ') : 'no payroll data yet'}</p>;
+  return (
+    <p className="text-muted-foreground text-xs">
+      Grounded on {parts.length ? parts.join('; ') : 'no payroll data yet'}
+    </p>
+  );
 }
 
 export function ChatPage() {
@@ -40,40 +45,55 @@ export function ChatPage() {
   };
 
   return (
-    <section>
-      <h1>Chat</h1>
+    <div className="mx-auto max-w-3xl space-y-6">
+      <div>
+        <h1 className="text-2xl font-semibold">Chat</h1>
+        <p className="text-muted-foreground text-sm">
+          Ask grounded questions about your pay &amp; tax.
+        </p>
+      </div>
 
-      <ul aria-label="conversation">
-        {thread.map((turn, i) => (
-          <li key={i}>
-            <p>
-              <strong>You:</strong> {turn.question}
-            </p>
-            <p>
-              <strong>Advisor:</strong> {turn.response.answer}
-            </p>
-            {turn.response.assumptions.length > 0 ? (
-              <>
-                <h3>Assumptions</h3>
-                <ul>
-                  {turn.response.assumptions.map((a, j) => (
-                    <li key={j}>{a}</li>
-                  ))}
-                </ul>
-              </>
-            ) : null}
-            <GroundedOn response={turn.response} />
-          </li>
-        ))}
-      </ul>
+      {thread.length > 0 ? (
+        <ul aria-label="conversation" className="space-y-4">
+          {thread.map((turn, i) => (
+            <li key={i} className="space-y-2">
+              <div className="flex justify-end">
+                <div className="bg-primary text-primary-foreground max-w-[80%] rounded-lg px-3 py-2 text-sm">
+                  {turn.question}
+                </div>
+              </div>
+              <Card>
+                <CardContent className="space-y-3">
+                  <p className="text-sm leading-relaxed">{turn.response.answer}</p>
+                  {turn.response.assumptions.length > 0 ? (
+                    <div>
+                      <p className="text-muted-foreground text-xs font-medium">Assumptions</p>
+                      <ul className="list-disc pl-4 text-sm">
+                        {turn.response.assumptions.map((a, j) => (
+                          <li key={j}>{a}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  ) : null}
+                  <GroundedOn response={turn.response} />
+                </CardContent>
+              </Card>
+            </li>
+          ))}
+        </ul>
+      ) : null}
 
-      <form onSubmit={submit}>
-        <Field label="Ask a question" value={question} onChange={setQuestion} />
-        {error ? <ErrorBanner message={error.message} /> : null}
-        <Button type="submit" disabled={isPending}>
-          {isPending ? 'Asking…' : 'Send'}
-        </Button>
-      </form>
-    </section>
+      <Card>
+        <CardContent>
+          <form className="grid gap-3" onSubmit={submit}>
+            <Field label="Ask a question" value={question} onChange={setQuestion} />
+            {error ? <ErrorBanner message={error.message} /> : null}
+            <Button type="submit" disabled={isPending} className="w-fit">
+              {isPending ? 'Asking…' : 'Send'}
+            </Button>
+          </form>
+        </CardContent>
+      </Card>
+    </div>
   );
 }

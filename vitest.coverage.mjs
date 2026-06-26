@@ -15,6 +15,8 @@ export const coverage = {
     '**/src/main.tsx', // react entrypoint
     '**/vite-env.d.ts',
     '**/setupTests.ts',
+    '**/components/ui/**', // vendored shadcn/ui primitives
+    '**/lib/utils.ts', // cn() helper
   ],
   thresholds: { lines: 80, functions: 80, statements: 80, branches: 75 },
 };

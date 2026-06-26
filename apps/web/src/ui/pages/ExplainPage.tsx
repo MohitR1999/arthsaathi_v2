@@ -1,4 +1,7 @@
 import { useState } from 'react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Label } from '@/components/ui/label';
+import { cn } from '@/lib/utils';
 import { Button } from '../components/Button';
 import { ErrorBanner } from '../components/ErrorBanner';
 import { useExplainComponent } from '../hooks/useExplainComponent';
@@ -18,45 +21,65 @@ export function ExplainPage() {
   const { mutate, isPending, data, error } = useExplainComponent();
 
   return (
-    <section>
-      <h1>Explain a component</h1>
+    <div className="mx-auto max-w-2xl space-y-6">
+      <div>
+        <h1 className="text-2xl font-semibold">Explain a component</h1>
+        <p className="text-muted-foreground text-sm">
+          Plain-language explanations grounded in your payslip values.
+        </p>
+      </div>
 
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          mutate({ component });
-        }}
-      >
-        <label htmlFor="component">Component</label>
-        <select
-          id="component"
-          value={component}
-          onChange={(e) => setComponent(e.target.value)}
-        >
-          {COMPONENTS.map((c) => (
-            <option key={c.value} value={c.value}>
-              {c.label}
-            </option>
-          ))}
-        </select>
-        <Button type="submit" disabled={isPending}>
-          {isPending ? 'Explaining…' : 'Explain'}
-        </Button>
-      </form>
+      <Card>
+        <CardContent>
+          <form
+            className="grid gap-4"
+            onSubmit={(e) => {
+              e.preventDefault();
+              mutate({ component });
+            }}
+          >
+            <div className="grid gap-2">
+              <Label htmlFor="component">Component</Label>
+              <select
+                id="component"
+                value={component}
+                onChange={(e) => setComponent(e.target.value)}
+                className={cn(
+                  'border-input bg-transparent text-foreground h-9 w-full rounded-md border px-3 text-sm shadow-xs outline-none',
+                  'focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]',
+                )}
+              >
+                {COMPONENTS.map((c) => (
+                  <option key={c.value} value={c.value} className="text-foreground bg-popover">
+                    {c.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <Button type="submit" disabled={isPending} className="w-fit">
+              {isPending ? 'Explaining…' : 'Explain'}
+            </Button>
+            {error ? <ErrorBanner message={error.message} /> : null}
+          </form>
+        </CardContent>
+      </Card>
 
-      {error ? <ErrorBanner message={error.message} /> : null}
       {data ? (
-        <article aria-label="explanation">
-          <h2>{data.component}</h2>
-          <p>{data.explanation}</p>
-          <p>
-            Grounded on{' '}
-            {data.groundedOn.payrollRecordIds.length
-              ? `records: ${data.groundedOn.payrollRecordIds.join(', ')}`
-              : 'no payroll data yet'}
-          </p>
-        </article>
+        <Card aria-label="explanation">
+          <CardHeader>
+            <CardTitle className="capitalize">{data.component}</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-2">
+            <p className="text-sm leading-relaxed">{data.explanation}</p>
+            <p className="text-muted-foreground text-xs">
+              Grounded on{' '}
+              {data.groundedOn.payrollRecordIds.length
+                ? `records: ${data.groundedOn.payrollRecordIds.join(', ')}`
+                : 'no payroll data yet'}
+            </p>
+          </CardContent>
+        </Card>
       ) : null}
-    </section>
+    </div>
   );
 }
