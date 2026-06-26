@@ -42,3 +42,34 @@ export function buildGroundedQaPrompt(
     },
   };
 }
+
+/**
+ * Builds a prompt to explain a single salary component, grounded in the given
+ * record's figures (or generic if no record is available).
+ */
+export function buildExplainPrompt(
+  component: string,
+  record?: PayrollRecord,
+): { prompt: string; groundedOn: GroundedOn } {
+  const preamble =
+    'Explain the following salary component clearly for an employee. Use ONLY the ' +
+    'values from the PAYROLL DATA below; state any assumptions explicitly; do not ' +
+    'invent figures. If the component is not present in the data, say so.';
+
+  const prompt = [
+    preamble,
+    '',
+    `COMPONENT: ${component}`,
+    '',
+    'PAYROLL DATA:',
+    record ? JSON.stringify(record) : '(no payroll record available)',
+  ].join('\n');
+
+  return {
+    prompt,
+    groundedOn: {
+      payrollRecordIds: record ? [record.id] : [],
+      documentIds: [],
+    },
+  };
+}

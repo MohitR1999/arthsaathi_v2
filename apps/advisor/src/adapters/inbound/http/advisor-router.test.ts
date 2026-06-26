@@ -3,6 +3,7 @@ import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 import { createApp } from '../../../app';
 import { AnswerQuestion } from '../../../application/usecases/answer-question';
+import { ExplainComponent } from '../../../application/usecases/explain-component';
 import { ExtractPayslip } from '../../../application/usecases/extract-payslip';
 import { FakeLlmGateway } from '../../../test/fakes/fake-llm-gateway';
 import { FakePayrollGateway } from '../../../test/fakes/fake-payroll-gateway';
@@ -14,12 +15,14 @@ function buildTestApp() {
   const payroll = new FakePayrollGateway();
   const llm = new FakeLlmGateway();
   payroll.raw.set('doc-1', { contentBase64: 'QQ==', mediaType: 'application/pdf' });
-  payroll.recordsByOwner.set('alice', [buildPayrollRecord({ id: 'rec-9', netPay: 72300 })]);
+  payroll.recordsByOwner.set('alice', [buildPayrollRecord({ id: 'rec-9', netPay: 72300, hra: 20000 })]);
   llm.setResponse('extract', JSON.stringify(buildPayslipExtraction({ netPay: 72300 })));
   llm.setResponse('qa', 'Your net pay is 72300.');
+  llm.setResponse('explain', 'HRA is a house-rent allowance.');
   return createApp({
     extractPayslip: new ExtractPayslip(payroll, llm),
     answerQuestion: new AnswerQuestion(payroll, llm),
+    explainComponent: new ExplainComponent(payroll, llm),
     internalToken: INTERNAL,
   });
 }
@@ -49,6 +52,17 @@ describe('Advisor inbound HTTP', () => {
       .send({ question: 'Why is my net salary lower?' });
     expect(res.status).toBe(200);
     expect(res.body.answer).toContain('72300');
+    expect(res.body.groundedOn.payrollRecordIds).toEqual(['rec-9']);
+  });
+
+  it('explains a component grounded in a record', async () => {
+    const res = await request(buildTestApp())
+      .post('/advisor/explain')
+      .set(headers('alice'))
+      .send({ component: 'hra', payrollRecordId: 'rec-9' });
+    expect(res.status).toBe(200);
+    expect(res.body.component).toBe('hra');
+    expect(res.body.explanation).toContain('house-rent');
     expect(res.body.groundedOn.payrollRecordIds).toEqual(['rec-9']);
   });
 });

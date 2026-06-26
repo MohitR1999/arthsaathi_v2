@@ -34,3 +34,17 @@ export const qaResponseSchema = z.object({
   assumptions: z.array(z.string()),
 });
 export type QaResponse = z.infer<typeof qaResponseSchema>;
+
+/** `POST /advisor/explain` — explain a salary component, grounded in a record. */
+export const explainRequestSchema = z.object({
+  component: z.string().min(1),
+  payrollRecordId: z.string().optional(),
+});
+export type ExplainRequest = z.infer<typeof explainRequestSchema>;
+
+export const explainResponseSchema = z.object({
+  component: z.string(),
+  explanation: z.string(),
+  groundedOn: groundedOnSchema,
+});
+export type ExplainResponse = z.infer<typeof explainResponseSchema>;
