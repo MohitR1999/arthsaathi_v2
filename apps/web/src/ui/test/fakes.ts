@@ -36,6 +36,12 @@ export function buildFakeServices(overrides: Partial<Services> = {}): Services {
       explanation: `explanation of ${req.component}`,
       groundedOn: { payrollRecordIds: ['rec-1'], documentIds: [] },
     }),
+    simulateTax: async () => ({
+      current: 117000,
+      projected: 85800,
+      delta: 31200,
+      assumptions: ['Old tax regime'],
+    }),
     ...overrides,
   };
 }

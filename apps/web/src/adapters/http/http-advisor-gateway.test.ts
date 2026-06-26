@@ -79,4 +79,18 @@ describe('HttpAdvisorGateway (MSW)', () => {
     expect(res.explanation).toContain('house-rent');
     expect(res.groundedOn.payrollRecordIds).toEqual(['rec-9']);
   });
+
+  it('POSTs to /api/simulate-tax and returns the projection', async () => {
+    server.use(
+      http.post('http://bff/api/simulate-tax', () =>
+        HttpResponse.json({ current: 117000, projected: 85800, delta: 31200, assumptions: ['Old tax regime'] }),
+      ),
+    );
+    const client = createBaseClient({ baseUrl: 'http://bff', tokens: new MemTokenStore() });
+
+    const res = await new HttpAdvisorGateway(client).simulateTax({ additional80C: 150000 });
+
+    expect(res.delta).toBe(31200);
+    expect(res.assumptions).toContain('Old tax regime');
+  });
 });

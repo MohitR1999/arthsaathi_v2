@@ -3,6 +3,8 @@ import type {
   ExplainResponse,
   QaRequest,
   QaResponse,
+  SimulateTaxRequest,
+  SimulateTaxResponse,
   UploadPayslipRequest,
   UploadPayslipResponse,
 } from '@arthsaathi/contracts';
@@ -25,5 +27,12 @@ export class HttpAdvisorGateway implements AdvisorGateway {
 
   explain(req: ExplainRequest): Promise<ExplainResponse> {
     return this.client.request<ExplainResponse>('/api/explain', { method: 'POST', body: req });
+  }
+
+  simulateTax(req: SimulateTaxRequest): Promise<SimulateTaxResponse> {
+    return this.client.request<SimulateTaxResponse>('/api/simulate-tax', {
+      method: 'POST',
+      body: req,
+    });
   }
 }

@@ -8,6 +8,7 @@ import { askQuestion } from '../core/usecases/ask-question';
 import { explainComponent } from '../core/usecases/explain-component';
 import { getPayrollRecords } from '../core/usecases/get-payroll-records';
 import { loginUser } from '../core/usecases/login-user';
+import { simulateTax } from '../core/usecases/simulate-tax';
 import { uploadPayslip } from '../core/usecases/upload-payslip';
 import { env } from './env';
 
@@ -18,6 +19,7 @@ export interface Services {
   uploadPayslip: ReturnType<typeof uploadPayslip>;
   askQuestion: ReturnType<typeof askQuestion>;
   explainComponent: ReturnType<typeof explainComponent>;
+  simulateTax: ReturnType<typeof simulateTax>;
 }
 
 /** Composition root: wire HTTP + localStorage adapters into the use cases. */
@@ -35,5 +37,6 @@ export function buildContainer(): Services {
     uploadPayslip: uploadPayslip({ advisor }),
     askQuestion: askQuestion({ advisor }),
     explainComponent: explainComponent({ advisor }),
+    simulateTax: simulateTax({ advisor }),
   };
 }

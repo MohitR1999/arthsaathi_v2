@@ -13,6 +13,7 @@ export function AppLayout() {
           <Link to="/upload">Upload</Link>
           <Link to="/chat">Chat</Link>
           <Link to="/explain">Explain</Link>
+          <Link to="/simulate">Simulate</Link>
         </nav>
         <Button type="button" onClick={logout}>
           Log out

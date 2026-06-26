@@ -4,6 +4,7 @@ import { DashboardPage } from '../pages/DashboardPage';
 import { ExplainPage } from '../pages/ExplainPage';
 import { LoginPage } from '../pages/LoginPage';
 import { NotFoundPage } from '../pages/NotFoundPage';
+import { SimulatePage } from '../pages/SimulatePage';
 import { UploadPage } from '../pages/UploadPage';
 import { AppLayout } from './AppLayout';
 import { ProtectedRoute } from './ProtectedRoute';
@@ -25,6 +26,7 @@ export const routes: RouteObject[] = [
               { path: 'upload', element: <UploadPage /> },
               { path: 'chat', element: <ChatPage /> },
               { path: 'explain', element: <ExplainPage /> },
+              { path: 'simulate', element: <SimulatePage /> },
             ],
           },
         ],
