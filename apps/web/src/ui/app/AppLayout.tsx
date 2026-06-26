@@ -1,4 +1,4 @@
-import { Outlet } from 'react-router-dom';
+import { Link, Outlet } from 'react-router-dom';
 import { Button } from '../components/Button';
 import { useAuth } from '../providers/AuthProvider';
 
@@ -8,6 +8,10 @@ export function AppLayout() {
     <div>
       <header>
         <strong>arthsaathi</strong>
+        <nav>
+          <Link to="/">Dashboard</Link>
+          <Link to="/upload">Upload</Link>
+        </nav>
         <Button type="button" onClick={logout}>
           Log out
         </Button>

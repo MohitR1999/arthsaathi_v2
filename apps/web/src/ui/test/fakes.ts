@@ -1,3 +1,4 @@
+import { buildPayslipExtraction } from '@arthsaathi/test-utils';
 import type { Services } from '../../config/container';
 import type { TokenStore } from '../../core/ports/token-store';
 
@@ -20,6 +21,11 @@ export function buildFakeServices(overrides: Partial<Services> = {}): Services {
     tokens: new MemoryTokenStore(),
     loginUser: async () => ({ accessToken: 'tok-test', userId: 'emp-1', expiresAt: 'x' }),
     getPayrollRecords: async () => [],
+    uploadPayslip: async () => ({
+      documentId: 'doc-1',
+      extracted: buildPayslipExtraction(),
+      payrollRecordId: 'rec-1',
+    }),
     ...overrides,
   };
 }

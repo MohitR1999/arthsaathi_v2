@@ -1,0 +1,45 @@
+import { buildPayslipExtraction } from '@arthsaathi/test-utils';
+import { HttpResponse, http } from 'msw';
+import type { TokenStore } from '../../core/ports/token-store';
+import { server } from '../../ui/test/server';
+import { createBaseClient } from './base-client';
+import { HttpAdvisorGateway } from './http-advisor-gateway';
+
+class MemTokenStore implements TokenStore {
+  private token: string | null = 'tok';
+  get() {
+    return this.token;
+  }
+  set(t: string) {
+    this.token = t;
+  }
+  clear() {
+    this.token = null;
+  }
+}
+
+describe('HttpAdvisorGateway (MSW)', () => {
+  it('POSTs the payslip JSON (with bearer) and returns the extraction', async () => {
+    let body: unknown;
+    server.use(
+      http.post('http://bff/api/payslips', async ({ request }) => {
+        body = await request.json();
+        return HttpResponse.json({
+          documentId: 'doc-1',
+          extracted: buildPayslipExtraction({ netPay: 72300 }),
+          payrollRecordId: 'rec-1',
+        });
+      }),
+    );
+    const client = createBaseClient({ baseUrl: 'http://bff', tokens: new MemTokenStore() });
+
+    const res = await new HttpAdvisorGateway(client).uploadPayslip({
+      filename: 'p.pdf',
+      mediaType: 'application/pdf',
+      contentBase64: 'QQ==',
+    });
+
+    expect(res.extracted.netPay).toBe(72300);
+    expect(body).toMatchObject({ filename: 'p.pdf', contentBase64: 'QQ==' });
+  });
+});

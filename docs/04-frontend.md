@@ -70,9 +70,10 @@ synchronously from `useAuth()`, so route protection is trivially testable.
 - **`adapters/storage/LocalStorageTokenStore`** — the only code touching `localStorage`
   (`arth.token`); implements `TokenStore`.
 - **`adapters/http/baseClient.ts`** — `request<T>(path, opts)` over `fetch`: prepend
-  `env.BFF_URL`; attach `Authorization: Bearer <token>` from the injected `TokenStore`; JSON by
-  default but **FormData for `/api/payslips`** (don't set Content-Type — let the browser set the
-  multipart boundary); non-2xx → `ApiError(status, code?, message)`; 401 → `tokenStore.clear()`.
+  `env.BFF_URL`; attach `Authorization: Bearer <token>` from the injected `TokenStore`; **JSON
+  everywhere** — for `/api/payslips` the browser base64-encodes the file client-side and POSTs
+  `{filename, mediaType, contentBase64}` (matches the BFF/Payroll contract; no multipart/multer);
+  non-2xx → `ApiError(status, code?, message)`; 401 → `tokenStore.clear()`.
 - **`adapters/http/Http*Gateway`** — implement the gateway ports using `baseClient`, returning
   `@arthsaathi/contracts` types. Example:
   ```ts

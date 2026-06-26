@@ -2,6 +2,7 @@ import type { RouteObject } from 'react-router-dom';
 import { DashboardPage } from '../pages/DashboardPage';
 import { LoginPage } from '../pages/LoginPage';
 import { NotFoundPage } from '../pages/NotFoundPage';
+import { UploadPage } from '../pages/UploadPage';
 import { AppLayout } from './AppLayout';
 import { ProtectedRoute } from './ProtectedRoute';
 import { RootLayout } from './RootLayout';
@@ -17,7 +18,10 @@ export const routes: RouteObject[] = [
         children: [
           {
             element: <AppLayout />,
-            children: [{ index: true, element: <DashboardPage /> }],
+            children: [
+              { index: true, element: <DashboardPage /> },
+              { path: 'upload', element: <UploadPage /> },
+            ],
           },
         ],
       },
