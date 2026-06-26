@@ -27,6 +27,7 @@ describe('dashboard (integration)', () => {
     await userEvent.type(screen.getByLabelText(/user id/i), 'emp-1');
     await userEvent.click(screen.getByRole('button', { name: /sign in/i }));
 
-    expect(await screen.findByText('₹72,300')).toBeInTheDocument();
+    expect(await screen.findByText('Net pay')).toBeInTheDocument();
+    expect(screen.getAllByText('₹72,300').length).toBeGreaterThan(0);
   });
 });

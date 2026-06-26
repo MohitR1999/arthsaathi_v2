@@ -7,19 +7,17 @@ import { DashboardPage } from './DashboardPage';
 const routes = [{ path: '/', element: <DashboardPage /> }];
 
 describe('DashboardPage', () => {
-  it('renders the payroll breakup, deductions, and YTD', async () => {
+  it('renders metric cards and the payslips table', async () => {
     const services = buildFakeServices({
-      getPayrollRecords: async () => [
-        buildPayrollRecord({ id: 'r1', netPay: 72300, lta: null }),
-      ],
+      getPayrollRecords: async () => [buildPayrollRecord({ id: 'r1', netPay: 72300 })],
     });
     renderRouter(routes, { services });
 
-    expect(await screen.findByText('Income tax (TDS)')).toBeInTheDocument();
-    expect(screen.getByText('₹72,300')).toBeInTheDocument(); // formatted net pay
-    expect(screen.getByText('YTD gross')).toBeInTheDocument();
-    // a field absent on the payslip renders as an em dash
-    expect(screen.getAllByText('—').length).toBeGreaterThan(0);
+    expect(await screen.findByText('Net pay')).toBeInTheDocument(); // metric label
+    expect(screen.getByText('Total deductions')).toBeInTheDocument();
+    expect(screen.getByText('Payslips')).toBeInTheDocument(); // table card
+    expect(screen.getByText('Period')).toBeInTheDocument(); // table header
+    expect(screen.getAllByText('₹72,300').length).toBeGreaterThan(0); // net pay figure
   });
 
   it('shows an empty state when there are no payslips', async () => {
