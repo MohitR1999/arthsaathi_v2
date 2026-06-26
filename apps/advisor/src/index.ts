@@ -1,0 +1,17 @@
+import { createApp } from './app';
+import { buildContainer } from './config/container';
+
+const PORT = Number(process.env.PORT ?? 4003);
+
+const app = createApp(
+  buildContainer({
+    internalToken: process.env.INTERNAL_TOKEN ?? 'dev-internal-token',
+    payrollUrl: process.env.PAYROLL_URL ?? 'http://localhost:4002',
+    llmBaseUrl: process.env.LLM_BASE_URL ?? 'http://localhost:8080',
+    llmBearerToken: process.env.LLM_BEARER_TOKEN ?? 'dev-token',
+  }),
+);
+
+app.listen(PORT, () => {
+  console.log(`advisor listening on :${PORT}`);
+});
