@@ -56,6 +56,12 @@ describe('makeExpressApp', () => {
     expect(res.status).toBe(200);
     expect(res.body).toEqual({ status: 'ok' });
   });
+
+  it('returns the error envelope for an unknown route (404)', async () => {
+    const res = await request(buildApp()).get('/no-such-route');
+    expect(res.status).toBe(404);
+    expect(res.body.error.code).toBe('NOT_FOUND');
+  });
 });
 
 describe('errorHandler', () => {

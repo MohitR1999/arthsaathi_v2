@@ -1,27 +1,34 @@
 import type { ErrorRequestHandler } from 'express';
 import { DomainError } from '../errors';
+import type { Logger } from '../logger';
 
 /**
  * Terminal Express middleware translating thrown errors into the standard
  * `{ error: { code, message } }` envelope. Domain errors map to their declared
- * status; anything else becomes a generic 500 that does not leak internals.
+ * status; zod parse failures become 400; anything else is a logged generic 500.
  */
-export const errorHandler: ErrorRequestHandler = (err, _req, res, next) => {
-  if (res.headersSent) {
-    next(err);
-    return;
-  }
+export function createErrorHandler(logger?: Logger): ErrorRequestHandler {
+  return (err, _req, res, next) => {
+    if (res.headersSent) {
+      next(err);
+      return;
+    }
 
-  if (err instanceof DomainError) {
-    res.status(err.status).json({ error: { code: err.code, message: err.message } });
-    return;
-  }
+    if (err instanceof DomainError) {
+      res.status(err.status).json({ error: { code: err.code, message: err.message } });
+      return;
+    }
 
-  // zod validation failures at a boundary -> 400 (duck-typed to avoid a zod dep here).
-  if (err instanceof Error && err.name === 'ZodError') {
-    res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Invalid request' } });
-    return;
-  }
+    // zod validation failures at a boundary -> 400 (duck-typed to avoid a zod dep here).
+    if (err instanceof Error && err.name === 'ZodError') {
+      res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Invalid request' } });
+      return;
+    }
 
-  res.status(500).json({ error: { code: 'INTERNAL', message: 'Internal Server Error' } });
-};
+    logger?.error('unhandled error', { error: err instanceof Error ? err.message : String(err) });
+    res.status(500).json({ error: { code: 'INTERNAL', message: 'Internal Server Error' } });
+  };
+}
+
+/** Default error handler without a logger (used where logging isn't wired). */
+export const errorHandler: ErrorRequestHandler = createErrorHandler();
