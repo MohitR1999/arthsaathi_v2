@@ -53,6 +53,28 @@ __metadata:
   languageName: unknown
   linkType: soft
 
+"@arthsaathi/payroll@workspace:apps/payroll":
+  version: 0.0.0-use.local
+  resolution: "@arthsaathi/payroll@workspace:apps/payroll"
+  dependencies:
+    "@arthsaathi/contracts": "workspace:^"
+    "@arthsaathi/eslint-config": "workspace:^"
+    "@arthsaathi/shared": "workspace:^"
+    "@arthsaathi/test-utils": "workspace:^"
+    "@arthsaathi/tsconfig": "workspace:^"
+    "@types/express": "npm:4.17.21"
+    "@types/node": "npm:22.10.2"
+    "@types/supertest": "npm:6.0.2"
+    eslint: "npm:9.17.0"
+    express: "npm:4.21.2"
+    mongodb: "npm:6.12.0"
+    supertest: "npm:7.0.0"
+    tsx: "npm:4.19.2"
+    typescript: "npm:5.7.2"
+    vitest: "npm:2.1.8"
+  languageName: unknown
+  linkType: soft
+
 "@arthsaathi/shared@workspace:^, @arthsaathi/shared@workspace:packages/shared":
   version: 0.0.0-use.local
   resolution: "@arthsaathi/shared@workspace:packages/shared"
