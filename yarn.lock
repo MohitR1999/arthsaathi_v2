@@ -5,6 +5,28 @@ __metadata:
   version: 8
   cacheKey: 10c0
 
+"@arthsaathi/advisor@workspace:apps/advisor":
+  version: 0.0.0-use.local
+  resolution: "@arthsaathi/advisor@workspace:apps/advisor"
+  dependencies:
+    "@arthsaathi/contracts": "workspace:^"
+    "@arthsaathi/eslint-config": "workspace:^"
+    "@arthsaathi/llm-client": "workspace:^"
+    "@arthsaathi/shared": "workspace:^"
+    "@arthsaathi/test-utils": "workspace:^"
+    "@arthsaathi/tsconfig": "workspace:^"
+    "@types/express": "npm:4.17.21"
+    "@types/node": "npm:22.10.2"
+    "@types/supertest": "npm:6.0.2"
+    eslint: "npm:9.17.0"
+    express: "npm:4.21.2"
+    supertest: "npm:7.0.0"
+    tsx: "npm:4.19.2"
+    typescript: "npm:5.7.2"
+    vitest: "npm:2.1.8"
+  languageName: unknown
+  linkType: soft
+
 "@arthsaathi/contracts@workspace:^, @arthsaathi/contracts@workspace:packages/contracts":
   version: 0.0.0-use.local
   resolution: "@arthsaathi/contracts@workspace:packages/contracts"
@@ -53,7 +75,7 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@arthsaathi/llm-client@workspace:packages/llm-client":
+"@arthsaathi/llm-client@workspace:^, @arthsaathi/llm-client@workspace:packages/llm-client":
   version: 0.0.0-use.local
   resolution: "@arthsaathi/llm-client@workspace:packages/llm-client"
   dependencies:

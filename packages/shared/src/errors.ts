@@ -22,3 +22,8 @@ export class UnauthorizedError extends DomainError {
   readonly code = 'UNAUTHORIZED';
   readonly status = 401;
 }
+
+export class UnprocessableEntityError extends DomainError {
+  readonly code = 'UNPROCESSABLE';
+  readonly status = 422;
+}
