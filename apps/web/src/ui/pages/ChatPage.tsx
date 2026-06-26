@@ -4,6 +4,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '../components/Button';
 import { ErrorBanner } from '../components/ErrorBanner';
 import { Field } from '../components/Field';
+import { Markdown } from '../components/Markdown';
 import { useAskQuestion } from '../hooks/useAskQuestion';
 
 interface Turn {
@@ -64,7 +65,7 @@ export function ChatPage() {
               </div>
               <Card>
                 <CardContent className="space-y-3">
-                  <p className="text-sm leading-relaxed">{turn.response.answer}</p>
+                  <Markdown className="text-sm">{turn.response.answer}</Markdown>
                   {turn.response.assumptions.length > 0 ? (
                     <div>
                       <p className="text-muted-foreground text-xs font-medium">Assumptions</p>

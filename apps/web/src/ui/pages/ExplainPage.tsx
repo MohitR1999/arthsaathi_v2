@@ -4,6 +4,7 @@ import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
 import { Button } from '../components/Button';
 import { ErrorBanner } from '../components/ErrorBanner';
+import { Markdown } from '../components/Markdown';
 import { useExplainComponent } from '../hooks/useExplainComponent';
 
 const COMPONENTS = [
@@ -70,7 +71,7 @@ export function ExplainPage() {
             <CardTitle className="capitalize">{data.component}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">
-            <p className="text-sm leading-relaxed">{data.explanation}</p>
+            <Markdown className="text-sm">{data.explanation}</Markdown>
             <p className="text-muted-foreground text-xs">
               Grounded on{' '}
               {data.groundedOn.payrollRecordIds.length
