@@ -4,5 +4,5 @@
     "noEmit": true,
     "types": ["vite/client", "vitest/globals", "@testing-library/jest-dom", "node"]
   },
-  "include": ["src", "tests", "vite.config.ts", "vitest.config.mts"]
+  "include": ["src", "tests"]
 }
