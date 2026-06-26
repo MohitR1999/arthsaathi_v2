@@ -61,4 +61,22 @@ describe('HttpAdvisorGateway (MSW)', () => {
     expect(res.groundedOn.payrollRecordIds).toEqual(['rec-9']);
     expect(res.assumptions).toEqual(['old regime']);
   });
+
+  it('POSTs a component to /api/explain and returns the grounded explanation', async () => {
+    server.use(
+      http.post('http://bff/api/explain', () =>
+        HttpResponse.json({
+          component: 'hra',
+          explanation: 'HRA is a house-rent allowance.',
+          groundedOn: { payrollRecordIds: ['rec-9'], documentIds: [] },
+        }),
+      ),
+    );
+    const client = createBaseClient({ baseUrl: 'http://bff', tokens: new MemTokenStore() });
+
+    const res = await new HttpAdvisorGateway(client).explain({ component: 'hra' });
+
+    expect(res.explanation).toContain('house-rent');
+    expect(res.groundedOn.payrollRecordIds).toEqual(['rec-9']);
+  });
 });

@@ -5,6 +5,7 @@ import { HttpPayrollGateway } from '../adapters/http/http-payroll-gateway';
 import { LocalStorageTokenStore } from '../adapters/storage/local-storage-token-store';
 import type { TokenStore } from '../core/ports/token-store';
 import { askQuestion } from '../core/usecases/ask-question';
+import { explainComponent } from '../core/usecases/explain-component';
 import { getPayrollRecords } from '../core/usecases/get-payroll-records';
 import { loginUser } from '../core/usecases/login-user';
 import { uploadPayslip } from '../core/usecases/upload-payslip';
@@ -16,6 +17,7 @@ export interface Services {
   getPayrollRecords: ReturnType<typeof getPayrollRecords>;
   uploadPayslip: ReturnType<typeof uploadPayslip>;
   askQuestion: ReturnType<typeof askQuestion>;
+  explainComponent: ReturnType<typeof explainComponent>;
 }
 
 /** Composition root: wire HTTP + localStorage adapters into the use cases. */
@@ -32,5 +34,6 @@ export function buildContainer(): Services {
     getPayrollRecords: getPayrollRecords({ payroll }),
     uploadPayslip: uploadPayslip({ advisor }),
     askQuestion: askQuestion({ advisor }),
+    explainComponent: explainComponent({ advisor }),
   };
 }

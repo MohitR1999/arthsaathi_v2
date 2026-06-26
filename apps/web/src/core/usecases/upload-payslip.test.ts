@@ -5,17 +5,12 @@ import { uploadPayslip } from './upload-payslip';
 describe('uploadPayslip', () => {
   it('forwards the request to the advisor gateway', async () => {
     let seen: unknown;
-    const advisor: AdvisorGateway = {
-      uploadPayslip: async (req) => {
+    const advisor = {
+      uploadPayslip: async (req: unknown) => {
         seen = req;
         return { documentId: 'doc-1', extracted: buildPayslipExtraction(), payrollRecordId: 'rec-1' };
       },
-      ask: async () => ({
-        answer: '',
-        groundedOn: { payrollRecordIds: [], documentIds: [] },
-        assumptions: [],
-      }),
-    };
+    } as unknown as AdvisorGateway;
 
     const res = await uploadPayslip({ advisor })({
       filename: 'p.pdf',

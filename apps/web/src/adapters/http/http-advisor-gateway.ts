@@ -1,4 +1,6 @@
 import type {
+  ExplainRequest,
+  ExplainResponse,
   QaRequest,
   QaResponse,
   UploadPayslipRequest,
@@ -19,5 +21,9 @@ export class HttpAdvisorGateway implements AdvisorGateway {
 
   ask(req: QaRequest): Promise<QaResponse> {
     return this.client.request<QaResponse>('/api/qa', { method: 'POST', body: req });
+  }
+
+  explain(req: ExplainRequest): Promise<ExplainResponse> {
+    return this.client.request<ExplainResponse>('/api/explain', { method: 'POST', body: req });
   }
 }

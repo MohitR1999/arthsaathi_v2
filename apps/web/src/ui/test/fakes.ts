@@ -31,6 +31,11 @@ export function buildFakeServices(overrides: Partial<Services> = {}): Services {
       groundedOn: { payrollRecordIds: ['rec-1'], documentIds: [] },
       assumptions: [],
     }),
+    explainComponent: async (req) => ({
+      component: req.component,
+      explanation: `explanation of ${req.component}`,
+      groundedOn: { payrollRecordIds: ['rec-1'], documentIds: [] },
+    }),
     ...overrides,
   };
 }

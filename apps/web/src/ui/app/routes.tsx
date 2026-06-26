@@ -1,6 +1,7 @@
 import type { RouteObject } from 'react-router-dom';
 import { ChatPage } from '../pages/ChatPage';
 import { DashboardPage } from '../pages/DashboardPage';
+import { ExplainPage } from '../pages/ExplainPage';
 import { LoginPage } from '../pages/LoginPage';
 import { NotFoundPage } from '../pages/NotFoundPage';
 import { UploadPage } from '../pages/UploadPage';
@@ -23,6 +24,7 @@ export const routes: RouteObject[] = [
               { index: true, element: <DashboardPage /> },
               { path: 'upload', element: <UploadPage /> },
               { path: 'chat', element: <ChatPage /> },
+              { path: 'explain', element: <ExplainPage /> },
             ],
           },
         ],
