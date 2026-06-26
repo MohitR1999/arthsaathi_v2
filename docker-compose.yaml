@@ -79,8 +79,12 @@ services:
       PORT: 4003
       INTERNAL_TOKEN: dev-internal-token
       PAYROLL_URL: http://payroll:4002
-      LLM_BASE_URL: http://mock-llm:8080
-      LLM_BEARER_TOKEN: dev-token
+      # LLM backend — defaults to mock-llm; set LLM_* in .env to use a real one
+      # (e.g. the cloud wrapper). The LM Studio overlay overrides these.
+      LLM_PROVIDER: ${LLM_PROVIDER:-wrapper}
+      LLM_BASE_URL: ${LLM_BASE_URL:-http://mock-llm:8080}
+      LLM_BEARER_TOKEN: ${LLM_BEARER_TOKEN:-dev-token}
+      LLM_MODEL: ${LLM_MODEL:-local-model}
     depends_on:
       payroll: { condition: service_healthy }
       mock-llm: { condition: service_healthy }
