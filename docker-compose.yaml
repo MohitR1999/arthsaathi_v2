@@ -18,6 +18,8 @@ services:
   mongo:
     image: mongo:7
     restart: unless-stopped
+    ports:
+      - '27017:27017' # published so local `yarn dev` services can reach the DB
     volumes:
       - mongo-data:/data/db
     healthcheck:

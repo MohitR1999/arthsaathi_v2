@@ -175,6 +175,28 @@ Services: `mongo`, `mock-llm`, `identity`, `payroll`, `advisor`, `bff`, `web`.
 ```
 Targeted runs: `yarn workspace @arthsaathi/bff test` or `turbo run dev --filter=@arthsaathi/web`.
 
+## Run locally without full compose (fast inner loop)
+
+Avoids rebuilding service images / re-running `yarn install` on every change —
+only MongoDB runs in a container; the apps run on the host with watch + HMR.
+
+```bash
+docker compose up -d mongo   # just the DB (mongo image only — no app build, no install)
+yarn dev                     # turbo: builds packages (^build), then runs all dev servers
+```
+`yarn dev` starts identity/payroll/advisor/bff (`tsx watch`) + web (Vite) + mock-llm,
+all using their localhost env defaults (`MONGO_URI=mongodb://localhost:27017/...`,
+service URLs on localhost). Open `http://localhost:3000`. Stop with Ctrl-C; Mongo
+keeps running (data persists in the `mongo-data` volume).
+
+To point the Advisor at a live LLM for a local run, export the vars first (they
+flow to the advisor process via turbo):
+```bash
+set -a; source .env; set +a; yarn dev    # uses the cloud wrapper / LM Studio from .env
+```
+Editing a `packages/*` library needs a rebuild for the services to pick it up
+(`yarn workspace @arthsaathi/<pkg> build`); app code hot-reloads on its own.
+
 ## Cross-cutting constants (coordinate across services)
 
 - Ports: bff 4000, identity 4001, payroll 4002, advisor 4003, web 3000, mock-llm 8080, mongo 27017.
