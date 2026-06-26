@@ -1,4 +1,9 @@
-import type { UploadPayslipRequest, UploadPayslipResponse } from '@arthsaathi/contracts';
+import type {
+  QaRequest,
+  QaResponse,
+  UploadPayslipRequest,
+  UploadPayslipResponse,
+} from '@arthsaathi/contracts';
 import type { AdvisorGateway } from '../../core/ports/advisor-gateway';
 import type { BaseClient } from './base-client';
 
@@ -10,5 +15,9 @@ export class HttpAdvisorGateway implements AdvisorGateway {
       method: 'POST',
       body: req,
     });
+  }
+
+  ask(req: QaRequest): Promise<QaResponse> {
+    return this.client.request<QaResponse>('/api/qa', { method: 'POST', body: req });
   }
 }

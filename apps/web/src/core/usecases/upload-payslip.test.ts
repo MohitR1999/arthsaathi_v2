@@ -10,6 +10,11 @@ describe('uploadPayslip', () => {
         seen = req;
         return { documentId: 'doc-1', extracted: buildPayslipExtraction(), payrollRecordId: 'rec-1' };
       },
+      ask: async () => ({
+        answer: '',
+        groundedOn: { payrollRecordIds: [], documentIds: [] },
+        assumptions: [],
+      }),
     };
 
     const res = await uploadPayslip({ advisor })({

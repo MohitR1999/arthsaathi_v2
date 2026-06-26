@@ -11,6 +11,7 @@ export function AppLayout() {
         <nav>
           <Link to="/">Dashboard</Link>
           <Link to="/upload">Upload</Link>
+          <Link to="/chat">Chat</Link>
         </nav>
         <Button type="button" onClick={logout}>
           Log out

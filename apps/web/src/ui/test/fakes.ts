@@ -26,6 +26,11 @@ export function buildFakeServices(overrides: Partial<Services> = {}): Services {
       extracted: buildPayslipExtraction(),
       payrollRecordId: 'rec-1',
     }),
+    askQuestion: async () => ({
+      answer: 'grounded answer',
+      groundedOn: { payrollRecordIds: ['rec-1'], documentIds: [] },
+      assumptions: [],
+    }),
     ...overrides,
   };
 }

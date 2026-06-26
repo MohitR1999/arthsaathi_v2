@@ -42,4 +42,23 @@ describe('HttpAdvisorGateway (MSW)', () => {
     expect(res.extracted.netPay).toBe(72300);
     expect(body).toMatchObject({ filename: 'p.pdf', contentBase64: 'QQ==' });
   });
+
+  it('POSTs a question to /api/qa and returns the grounded answer', async () => {
+    server.use(
+      http.post('http://bff/api/qa', () =>
+        HttpResponse.json({
+          answer: 'Your net pay reflects deductions.',
+          groundedOn: { payrollRecordIds: ['rec-9'], documentIds: [] },
+          assumptions: ['old regime'],
+        }),
+      ),
+    );
+    const client = createBaseClient({ baseUrl: 'http://bff', tokens: new MemTokenStore() });
+
+    const res = await new HttpAdvisorGateway(client).ask({ question: 'why lower?' });
+
+    expect(res.answer).toContain('net pay');
+    expect(res.groundedOn.payrollRecordIds).toEqual(['rec-9']);
+    expect(res.assumptions).toEqual(['old regime']);
+  });
 });
