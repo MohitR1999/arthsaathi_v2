@@ -4,6 +4,8 @@ import type {
   ExtractResponse,
   QaRequest,
   QaResponse,
+  SimulateTaxRequest,
+  SimulateTaxResponse,
 } from '@arthsaathi/contracts';
 import { buildPayslipExtraction } from '@arthsaathi/test-utils';
 import type { AdvisorGateway } from '../../application/ports/outbound/advisor-gateway';
@@ -12,6 +14,7 @@ export class FakeAdvisorGateway implements AdvisorGateway {
   readonly extractCalls: Array<{ userId: string; documentId: string }> = [];
   readonly askCalls: Array<{ userId: string; req: QaRequest }> = [];
   readonly explainCalls: Array<{ userId: string; req: ExplainRequest }> = [];
+  readonly simulateCalls: Array<{ userId: string; req: SimulateTaxRequest }> = [];
 
   async extract(userId: string, documentId: string): Promise<ExtractResponse> {
     this.extractCalls.push({ userId, documentId });
@@ -34,5 +37,10 @@ export class FakeAdvisorGateway implements AdvisorGateway {
       explanation: `explanation of ${req.component}`,
       groundedOn: { payrollRecordIds: ['rec-1'], documentIds: [] },
     };
+  }
+
+  async simulateTax(userId: string, req: SimulateTaxRequest): Promise<SimulateTaxResponse> {
+    this.simulateCalls.push({ userId, req });
+    return { current: 117000, projected: 85800, delta: 31200, assumptions: ['Old tax regime'] };
   }
 }

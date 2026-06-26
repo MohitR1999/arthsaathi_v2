@@ -4,6 +4,8 @@ import type {
   ExtractResponse,
   QaRequest,
   QaResponse,
+  SimulateTaxRequest,
+  SimulateTaxResponse,
 } from '@arthsaathi/contracts';
 import type { AdvisorGateway } from '../../../application/ports/outbound/advisor-gateway';
 import { type HttpGatewayConfig, internalHeaders } from './http-config';
@@ -43,5 +45,15 @@ export class HttpAdvisorGateway implements AdvisorGateway {
     });
     if (!res.ok) throw new Error(`advisor explain failed: ${res.status}`);
     return (await res.json()) as ExplainResponse;
+  }
+
+  async simulateTax(userId: string, req: SimulateTaxRequest): Promise<SimulateTaxResponse> {
+    const res = await this.doFetch(`${this.config.baseUrl}/advisor/simulate-tax`, {
+      method: 'POST',
+      headers: internalHeaders(this.config.internalToken, userId),
+      body: JSON.stringify(req),
+    });
+    if (!res.ok) throw new Error(`advisor simulateTax failed: ${res.status}`);
+    return (await res.json()) as SimulateTaxResponse;
   }
 }

@@ -78,4 +78,14 @@ describe('HttpAdvisorGateway', () => {
     expect(fetchImpl.mock.calls[0]![0]).toBe('http://svc/advisor/explain');
     expect(headersOf(fetchImpl)['X-User-Id']).toBe('alice');
   });
+
+  it('simulates tax with the propagated identity', async () => {
+    const fetchImpl = vi.fn(async () =>
+      json({ current: 117000, projected: 85800, delta: 31200, assumptions: [] }),
+    );
+    const res = await new HttpAdvisorGateway(cfg(fetchImpl)).simulateTax('alice', { additional80C: 150000 });
+    expect(res.delta).toBe(31200);
+    expect(fetchImpl.mock.calls[0]![0]).toBe('http://svc/advisor/simulate-tax');
+    expect(headersOf(fetchImpl)['X-User-Id']).toBe('alice');
+  });
 });

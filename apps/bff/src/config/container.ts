@@ -5,6 +5,7 @@ import { AskQuestion } from '../application/usecases/ask-question';
 import { ExplainComponent } from '../application/usecases/explain-component';
 import { GetPayrollRecords } from '../application/usecases/get-payroll-records';
 import { LoginUser } from '../application/usecases/login-user';
+import { SimulateTax } from '../application/usecases/simulate-tax';
 import { UploadPayslip } from '../application/usecases/upload-payslip';
 import type { Container } from '../app';
 
@@ -36,6 +37,7 @@ export function buildContainer(config: BffConfig): Container {
     uploadPayslip: new UploadPayslip(payroll, advisor),
     askQuestion: new AskQuestion(advisor),
     explainComponent: new ExplainComponent(advisor),
+    simulateTax: new SimulateTax(advisor),
     getPayrollRecords: new GetPayrollRecords(payroll),
   };
 }

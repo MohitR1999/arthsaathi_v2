@@ -6,6 +6,7 @@ import { AskQuestion } from '../../../application/usecases/ask-question';
 import { ExplainComponent } from '../../../application/usecases/explain-component';
 import { GetPayrollRecords } from '../../../application/usecases/get-payroll-records';
 import { LoginUser } from '../../../application/usecases/login-user';
+import { SimulateTax } from '../../../application/usecases/simulate-tax';
 import { UploadPayslip } from '../../../application/usecases/upload-payslip';
 import { FakeAdvisorGateway } from '../../../test/fakes/fake-advisor-gateway';
 import { FakeIdentityGateway } from '../../../test/fakes/fake-identity-gateway';
@@ -21,6 +22,7 @@ function setup() {
     uploadPayslip: new UploadPayslip(payroll, advisor),
     askQuestion: new AskQuestion(advisor),
     explainComponent: new ExplainComponent(advisor),
+    simulateTax: new SimulateTax(advisor),
     getPayrollRecords: new GetPayrollRecords(payroll),
   });
   return { app, identity, payroll, advisor };
@@ -88,6 +90,18 @@ describe('protected routes', () => {
     expect(res.status).toBe(200);
     expect(res.body.component).toBe('hra');
     expect(advisor.explainCalls[0]?.userId).toBe('alice');
+  });
+
+  it('forwards /api/simulate-tax under the token identity', async () => {
+    const { app, advisor } = setup();
+    const res = await request(app)
+      .post('/api/simulate-tax')
+      .set(bearer('good-token'))
+      .send({ additional80C: 150000 });
+
+    expect(res.status).toBe(200);
+    expect(res.body.delta).toBe(31200);
+    expect(advisor.simulateCalls[0]?.userId).toBe('alice');
   });
 
   it('composes upload: store (Payroll) then extract (Advisor) under the token identity', async () => {
