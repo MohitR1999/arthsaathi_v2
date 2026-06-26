@@ -15,13 +15,22 @@ export function renderRouter(
 ) {
   const services = opts.services ?? buildContainer();
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
-  const router = createMemoryRouter(routes, { initialEntries: opts.initialEntries ?? ['/'] });
+  const router = createMemoryRouter(routes, {
+    initialEntries: opts.initialEntries ?? ['/'],
+    future: {
+      v7_relativeSplatPath: true,
+      v7_fetcherPersist: true,
+      v7_normalizeFormMethod: true,
+      v7_partialHydration: true,
+      v7_skipActionErrorRevalidation: true,
+    },
+  });
 
   const utils = render(
     <ServicesProvider services={services}>
       <QueryClientProvider client={queryClient}>
         <AuthProvider initialToken={opts.initialToken}>
-          <RouterProvider router={router} />
+          <RouterProvider router={router} future={{ v7_startTransition: true }} />
         </AuthProvider>
       </QueryClientProvider>
     </ServicesProvider>,
