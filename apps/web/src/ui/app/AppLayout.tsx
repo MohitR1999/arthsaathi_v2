@@ -14,6 +14,7 @@ export function AppLayout() {
           <Link to="/chat">Chat</Link>
           <Link to="/explain">Explain</Link>
           <Link to="/simulate">Simulate</Link>
+          <Link to="/checklist">Checklist</Link>
         </nav>
         <Button type="button" onClick={logout}>
           Log out

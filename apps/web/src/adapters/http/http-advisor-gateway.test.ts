@@ -93,4 +93,23 @@ describe('HttpAdvisorGateway (MSW)', () => {
     expect(res.delta).toBe(31200);
     expect(res.assumptions).toContain('Old tax regime');
   });
+
+  it('POSTs to /api/checklist and returns the items', async () => {
+    server.use(
+      http.post('http://bff/api/checklist', () =>
+        HttpResponse.json({
+          financialYear: '2024-25',
+          items: [
+            { item: 'Section 80C', requiredProof: 'proofs', declaredAmount: 150000, evidenceSeenInPayslip: true, status: 'verified' },
+          ],
+        }),
+      ),
+    );
+    const client = createBaseClient({ baseUrl: 'http://bff', tokens: new MemTokenStore() });
+
+    const res = await new HttpAdvisorGateway(client).checklist({});
+
+    expect(res.financialYear).toBe('2024-25');
+    expect(res.items[0]?.status).toBe('verified');
+  });
 });

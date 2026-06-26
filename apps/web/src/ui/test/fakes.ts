@@ -42,6 +42,13 @@ export function buildFakeServices(overrides: Partial<Services> = {}): Services {
       delta: 31200,
       assumptions: ['Old tax regime'],
     }),
+    getDeclarations: async () => [],
+    saveDeclaration: async (req) => ({
+      financialYear: req.financialYear,
+      declared: req.declared,
+      updatedAt: 'x',
+    }),
+    buildChecklist: async () => ({ financialYear: '2024-25', items: [] }),
     ...overrides,
   };
 }

@@ -1,5 +1,6 @@
 import type { RouteObject } from 'react-router-dom';
 import { ChatPage } from '../pages/ChatPage';
+import { ChecklistPage } from '../pages/ChecklistPage';
 import { DashboardPage } from '../pages/DashboardPage';
 import { ExplainPage } from '../pages/ExplainPage';
 import { LoginPage } from '../pages/LoginPage';
@@ -27,6 +28,7 @@ export const routes: RouteObject[] = [
               { path: 'chat', element: <ChatPage /> },
               { path: 'explain', element: <ExplainPage /> },
               { path: 'simulate', element: <SimulatePage /> },
+              { path: 'checklist', element: <ChecklistPage /> },
             ],
           },
         ],

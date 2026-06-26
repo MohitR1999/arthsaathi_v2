@@ -1,4 +1,6 @@
 import type {
+  ChecklistRequest,
+  ChecklistResponse,
   ExplainRequest,
   ExplainResponse,
   QaRequest,
@@ -34,5 +36,9 @@ export class HttpAdvisorGateway implements AdvisorGateway {
       method: 'POST',
       body: req,
     });
+  }
+
+  checklist(req: ChecklistRequest): Promise<ChecklistResponse> {
+    return this.client.request<ChecklistResponse>('/api/checklist', { method: 'POST', body: req });
   }
 }
