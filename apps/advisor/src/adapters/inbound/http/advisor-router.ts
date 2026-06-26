@@ -1,4 +1,5 @@
 import {
+  checklistRequestSchema,
   explainRequestSchema,
   extractRequestSchema,
   qaRequestSchema,
@@ -7,6 +8,7 @@ import {
 import { asyncHandler, getUserId, internalAuth, requireUser } from '@arthsaathi/shared';
 import { Router } from 'express';
 import type { AnswerQuestion } from '../../../application/usecases/answer-question';
+import type { BuildChecklist } from '../../../application/usecases/build-checklist';
 import type { ExplainComponent } from '../../../application/usecases/explain-component';
 import type { ExtractPayslip } from '../../../application/usecases/extract-payslip';
 import type { SimulateTax } from '../../../application/usecases/simulate-tax';
@@ -16,6 +18,7 @@ export interface AdvisorRouterDeps {
   answerQuestion: AnswerQuestion;
   explainComponent: ExplainComponent;
   simulateTax: SimulateTax;
+  buildChecklist: BuildChecklist;
   internalToken: string;
 }
 
@@ -53,6 +56,14 @@ export function buildAdvisorRouter(deps: AdvisorRouterDeps): Router {
     asyncHandler(async (req, res) => {
       const { additional80C, otherAssumptions } = simulateTaxRequestSchema.parse(req.body);
       res.json(await deps.simulateTax.execute(getUserId(res), additional80C, otherAssumptions));
+    }),
+  );
+
+  router.post(
+    '/advisor/checklist',
+    asyncHandler(async (req, res) => {
+      const { financialYear } = checklistRequestSchema.parse(req.body);
+      res.json(await deps.buildChecklist.execute(getUserId(res), financialYear));
     }),
   );
 

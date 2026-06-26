@@ -1,4 +1,9 @@
-import type { PayrollRecord, PayslipExtraction, RawDocument } from '@arthsaathi/contracts';
+import type {
+  PayrollRecord,
+  PayslipExtraction,
+  RawDocument,
+  TaxDeclaration,
+} from '@arthsaathi/contracts';
 import type {
   PayrollGateway,
   SaveExtractionResult,
@@ -14,6 +19,7 @@ interface SavedExtraction {
 export class FakePayrollGateway implements PayrollGateway {
   raw = new Map<string, RawDocument>();
   recordsByOwner = new Map<string, PayrollRecord[]>();
+  declarationsByOwner = new Map<string, TaxDeclaration[]>();
   readonly saved: SavedExtraction[] = [];
 
   async getRawDocument(_ownerId: string, documentId: string): Promise<RawDocument> {
@@ -33,5 +39,9 @@ export class FakePayrollGateway implements PayrollGateway {
 
   async getRecords(ownerId: string): Promise<PayrollRecord[]> {
     return this.recordsByOwner.get(ownerId) ?? [];
+  }
+
+  async getDeclarations(ownerId: string): Promise<TaxDeclaration[]> {
+    return this.declarationsByOwner.get(ownerId) ?? [];
   }
 }

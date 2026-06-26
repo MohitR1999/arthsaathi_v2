@@ -1,4 +1,9 @@
-import type { PayrollRecord, PayslipExtraction, RawDocument } from '@arthsaathi/contracts';
+import type {
+  PayrollRecord,
+  PayslipExtraction,
+  RawDocument,
+  TaxDeclaration,
+} from '@arthsaathi/contracts';
 
 export interface SaveExtractionResult {
   documentId: string;
@@ -17,4 +22,5 @@ export interface PayrollGateway {
     extraction: PayslipExtraction,
   ): Promise<SaveExtractionResult>;
   getRecords(ownerId: string): Promise<PayrollRecord[]>;
+  getDeclarations(ownerId: string): Promise<TaxDeclaration[]>;
 }

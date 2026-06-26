@@ -1,4 +1,9 @@
-import type { PayrollRecord, PayslipExtraction, RawDocument } from '@arthsaathi/contracts';
+import type {
+  PayrollRecord,
+  PayslipExtraction,
+  RawDocument,
+  TaxDeclaration,
+} from '@arthsaathi/contracts';
 import type {
   PayrollGateway,
   SaveExtractionResult,
@@ -59,5 +64,14 @@ export class HttpPayrollGateway implements PayrollGateway {
     if (!res.ok) throw new Error(`payroll getRecords failed: ${res.status}`);
     const body = (await res.json()) as { records: PayrollRecord[] };
     return body.records;
+  }
+
+  async getDeclarations(ownerId: string): Promise<TaxDeclaration[]> {
+    const res = await this.doFetch(`${this.config.baseUrl}/payroll/declarations`, {
+      headers: this.headers(ownerId),
+    });
+    if (!res.ok) throw new Error(`payroll getDeclarations failed: ${res.status}`);
+    const body = (await res.json()) as { declarations: TaxDeclaration[] };
+    return body.declarations;
   }
 }
