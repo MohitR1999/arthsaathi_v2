@@ -9,6 +9,7 @@ import type {
   SimulateTaxRequest,
   SimulateTaxResponse,
 } from '@arthsaathi/contracts';
+import { upstreamError } from '@arthsaathi/shared';
 import type { AdvisorGateway } from '../../../application/ports/outbound/advisor-gateway';
 import { type HttpGatewayConfig, internalHeaders } from './http-config';
 
@@ -25,7 +26,7 @@ export class HttpAdvisorGateway implements AdvisorGateway {
       headers: internalHeaders(this.config.internalToken, userId),
       body: JSON.stringify({ documentId }),
     });
-    if (!res.ok) throw new Error(`advisor extract failed: ${res.status}`);
+    if (!res.ok) throw await upstreamError(res, `advisor extract failed`);
     return (await res.json()) as ExtractResponse;
   }
 
@@ -35,7 +36,7 @@ export class HttpAdvisorGateway implements AdvisorGateway {
       headers: internalHeaders(this.config.internalToken, userId),
       body: JSON.stringify(req),
     });
-    if (!res.ok) throw new Error(`advisor ask failed: ${res.status}`);
+    if (!res.ok) throw await upstreamError(res, `advisor ask failed`);
     return (await res.json()) as QaResponse;
   }
 
@@ -45,7 +46,7 @@ export class HttpAdvisorGateway implements AdvisorGateway {
       headers: internalHeaders(this.config.internalToken, userId),
       body: JSON.stringify(req),
     });
-    if (!res.ok) throw new Error(`advisor explain failed: ${res.status}`);
+    if (!res.ok) throw await upstreamError(res, `advisor explain failed`);
     return (await res.json()) as ExplainResponse;
   }
 
@@ -55,7 +56,7 @@ export class HttpAdvisorGateway implements AdvisorGateway {
       headers: internalHeaders(this.config.internalToken, userId),
       body: JSON.stringify(req),
     });
-    if (!res.ok) throw new Error(`advisor simulateTax failed: ${res.status}`);
+    if (!res.ok) throw await upstreamError(res, `advisor simulateTax failed`);
     return (await res.json()) as SimulateTaxResponse;
   }
 
@@ -65,7 +66,7 @@ export class HttpAdvisorGateway implements AdvisorGateway {
       headers: internalHeaders(this.config.internalToken, userId),
       body: JSON.stringify(req),
     });
-    if (!res.ok) throw new Error(`advisor checklist failed: ${res.status}`);
+    if (!res.ok) throw await upstreamError(res, `advisor checklist failed`);
     return (await res.json()) as ChecklistResponse;
   }
 }

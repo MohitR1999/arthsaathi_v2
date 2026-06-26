@@ -4,6 +4,7 @@ import type {
   RawDocument,
   TaxDeclaration,
 } from '@arthsaathi/contracts';
+import { upstreamError } from '@arthsaathi/shared';
 import type {
   PayrollGateway,
   SaveExtractionResult,
@@ -39,7 +40,7 @@ export class HttpPayrollGateway implements PayrollGateway {
     const res = await this.doFetch(`${this.config.baseUrl}/documents/${documentId}/raw`, {
       headers: this.headers(ownerId),
     });
-    if (!res.ok) throw new Error(`payroll getRawDocument failed: ${res.status}`);
+    if (!res.ok) throw await upstreamError(res, `payroll getRawDocument failed`);
     return (await res.json()) as RawDocument;
   }
 
@@ -53,7 +54,7 @@ export class HttpPayrollGateway implements PayrollGateway {
       headers: this.headers(ownerId),
       body: JSON.stringify(extraction),
     });
-    if (!res.ok) throw new Error(`payroll saveExtraction failed: ${res.status}`);
+    if (!res.ok) throw await upstreamError(res, `payroll saveExtraction failed`);
     return (await res.json()) as SaveExtractionResult;
   }
 
@@ -61,7 +62,7 @@ export class HttpPayrollGateway implements PayrollGateway {
     const res = await this.doFetch(`${this.config.baseUrl}/payroll/records`, {
       headers: this.headers(ownerId),
     });
-    if (!res.ok) throw new Error(`payroll getRecords failed: ${res.status}`);
+    if (!res.ok) throw await upstreamError(res, `payroll getRecords failed`);
     const body = (await res.json()) as { records: PayrollRecord[] };
     return body.records;
   }
@@ -70,7 +71,7 @@ export class HttpPayrollGateway implements PayrollGateway {
     const res = await this.doFetch(`${this.config.baseUrl}/payroll/declarations`, {
       headers: this.headers(ownerId),
     });
-    if (!res.ok) throw new Error(`payroll getDeclarations failed: ${res.status}`);
+    if (!res.ok) throw await upstreamError(res, `payroll getDeclarations failed`);
     const body = (await res.json()) as { declarations: TaxDeclaration[] };
     return body.declarations;
   }

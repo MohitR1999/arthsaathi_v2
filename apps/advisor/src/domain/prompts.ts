@@ -5,6 +5,10 @@ export function buildExtractionPrompt(): string {
   return [
     'Extract the following payslip fields as strict JSON matching the schema.',
     'Use null for fields not present; do not infer values not on the document.',
+    'Every amount must be a plain number (no currency symbols or commas).',
+    'period.month must be a number 1-12 (e.g. April = 4).',
+    'reimbursements must be a single total number (sum all reimbursement line items) or null.',
+    'Return ONLY the JSON object, no prose.',
     'Fields: period{month,year}, basicSalary, hra, lta, specialAllowance, pf,',
     'professionalTax, incomeTaxTDS, reimbursements, grossPay, netPay,',
     'ytd{gross,net,tds,pf}, currency, fieldsFound[].',

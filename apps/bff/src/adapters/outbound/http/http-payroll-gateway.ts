@@ -5,6 +5,7 @@ import type {
   StoreDocumentResponse,
   TaxDeclaration,
 } from '@arthsaathi/contracts';
+import { upstreamError } from '@arthsaathi/shared';
 import type { PayrollGateway } from '../../../application/ports/outbound/payroll-gateway';
 import { type HttpGatewayConfig, internalHeaders } from './http-config';
 
@@ -21,7 +22,7 @@ export class HttpPayrollGateway implements PayrollGateway {
       headers: internalHeaders(this.config.internalToken, userId),
       body: JSON.stringify(req),
     });
-    if (!res.ok) throw new Error(`payroll storeDocument failed: ${res.status}`);
+    if (!res.ok) throw await upstreamError(res, `payroll storeDocument failed`);
     return (await res.json()) as StoreDocumentResponse;
   }
 
@@ -29,7 +30,7 @@ export class HttpPayrollGateway implements PayrollGateway {
     const res = await this.doFetch(`${this.config.baseUrl}/payroll/records`, {
       headers: internalHeaders(this.config.internalToken, userId),
     });
-    if (!res.ok) throw new Error(`payroll getRecords failed: ${res.status}`);
+    if (!res.ok) throw await upstreamError(res, `payroll getRecords failed`);
     const body = (await res.json()) as { records: PayrollRecord[] };
     return body.records;
   }
@@ -38,7 +39,7 @@ export class HttpPayrollGateway implements PayrollGateway {
     const res = await this.doFetch(`${this.config.baseUrl}/payroll/declarations`, {
       headers: internalHeaders(this.config.internalToken, userId),
     });
-    if (!res.ok) throw new Error(`payroll getDeclarations failed: ${res.status}`);
+    if (!res.ok) throw await upstreamError(res, `payroll getDeclarations failed`);
     const body = (await res.json()) as { declarations: TaxDeclaration[] };
     return body.declarations;
   }
@@ -49,7 +50,7 @@ export class HttpPayrollGateway implements PayrollGateway {
       headers: internalHeaders(this.config.internalToken, userId),
       body: JSON.stringify(req),
     });
-    if (!res.ok) throw new Error(`payroll saveDeclaration failed: ${res.status}`);
+    if (!res.ok) throw await upstreamError(res, `payroll saveDeclaration failed`);
     return (await res.json()) as TaxDeclaration;
   }
 }

@@ -27,3 +27,18 @@ export class UnprocessableEntityError extends DomainError {
   readonly code = 'UNPROCESSABLE';
   readonly status = 422;
 }
+
+/**
+ * Wraps a non-2xx response from a downstream service so a gateway can propagate
+ * the real status/code/message instead of collapsing everything into a 500.
+ */
+export class UpstreamError extends DomainError {
+  readonly code: string;
+  readonly status: number;
+
+  constructor(status: number, code: string, message: string) {
+    super(message);
+    this.status = status;
+    this.code = code;
+  }
+}

@@ -1,3 +1,4 @@
+import type { Logger } from '@arthsaathi/shared';
 import {
   type LlmProvider,
   createLlmGateway,
@@ -21,7 +22,7 @@ export interface AdvisorConfig {
 }
 
 /** Composition root: wire HTTP gateways (Payroll, LLM) into the use cases. */
-export function buildContainer(config: AdvisorConfig): Container {
+export function buildContainer(config: AdvisorConfig, logger?: Logger): Container {
   const payroll = new HttpPayrollGateway({
     baseUrl: config.payrollUrl,
     internalToken: config.internalToken,
@@ -35,7 +36,7 @@ export function buildContainer(config: AdvisorConfig): Container {
   });
 
   return {
-    extractPayslip: new ExtractPayslip(payroll, llm),
+    extractPayslip: new ExtractPayslip(payroll, llm, logger),
     answerQuestion: new AnswerQuestion(payroll, llm),
     explainComponent: new ExplainComponent(payroll, llm),
     simulateTax: new SimulateTax(payroll),

@@ -15,6 +15,11 @@ export function createErrorHandler(logger?: Logger): ErrorRequestHandler {
     }
 
     if (err instanceof DomainError) {
+      logger?.warn('request failed', {
+        code: err.code,
+        status: err.status,
+        message: err.message,
+      });
       res.status(err.status).json({ error: { code: err.code, message: err.message } });
       return;
     }

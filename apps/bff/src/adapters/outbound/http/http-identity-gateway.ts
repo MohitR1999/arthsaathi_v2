@@ -1,4 +1,5 @@
 import type { LoginRequest, LoginResponse } from '@arthsaathi/contracts';
+import { upstreamError } from '@arthsaathi/shared';
 import type {
   IdentityGateway,
   IntrospectionResult,
@@ -19,7 +20,7 @@ export class HttpIdentityGateway implements IdentityGateway {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(req),
     });
-    if (!res.ok) throw new Error(`identity login failed: ${res.status}`);
+    if (!res.ok) throw await upstreamError(res, `identity login failed`);
     return (await res.json()) as LoginResponse;
   }
 
@@ -29,7 +30,7 @@ export class HttpIdentityGateway implements IdentityGateway {
       headers: internalHeaders(this.config.internalToken),
       body: JSON.stringify({ accessToken }),
     });
-    if (!res.ok) throw new Error(`identity introspect failed: ${res.status}`);
+    if (!res.ok) throw await upstreamError(res, `identity introspect failed`);
     return (await res.json()) as IntrospectionResult;
   }
 }

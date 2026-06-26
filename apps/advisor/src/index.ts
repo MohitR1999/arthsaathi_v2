@@ -13,7 +13,7 @@ const app = createApp(
     llmBaseUrl: process.env.LLM_BASE_URL ?? 'http://localhost:8080',
     llmBearerToken: process.env.LLM_BEARER_TOKEN ?? 'dev-token',
     llmModel: process.env.LLM_MODEL ?? 'local-model',
-  }),
+  }, logger),
   { logger },
 );
 

@@ -8,5 +8,6 @@ export * from './http/error-handler';
 export * from './http/internal-auth';
 export * from './http/not-found';
 export * from './http/require-user';
+export * from './http/upstream-error';
 export * from './mongo/connect';
 export * from './mongo/owned-collection';
