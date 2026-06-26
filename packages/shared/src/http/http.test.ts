@@ -29,6 +29,16 @@ function buildApp() {
     }),
   );
 
+  router.get(
+    '/bad-input',
+    asyncHandler(async () => {
+      // Stand-in for a zod parse failure (real ZodError has name 'ZodError').
+      const err = new Error('expected string, received number');
+      err.name = 'ZodError';
+      throw err;
+    }),
+  );
+
   router.get('/internal-only', internalAuth(INTERNAL), (_req, res) => {
     res.json({ ok: true });
   });
@@ -60,6 +70,12 @@ describe('errorHandler', () => {
     expect(res.status).toBe(500);
     expect(res.body.error.code).toBe('INTERNAL');
     expect(res.body.error.message).not.toContain('kaboom');
+  });
+
+  it('maps a ZodError to a 400 validation envelope', async () => {
+    const res = await request(buildApp()).get('/bad-input');
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe('VALIDATION_ERROR');
   });
 });
 

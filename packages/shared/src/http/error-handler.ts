@@ -17,5 +17,11 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, next) => {
     return;
   }
 
+  // zod validation failures at a boundary -> 400 (duck-typed to avoid a zod dep here).
+  if (err instanceof Error && err.name === 'ZodError') {
+    res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Invalid request' } });
+    return;
+  }
+
   res.status(500).json({ error: { code: 'INTERNAL', message: 'Internal Server Error' } });
 };
