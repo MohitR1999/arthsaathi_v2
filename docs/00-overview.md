@@ -57,10 +57,15 @@ correctness, and privacy** are critical.
 
 ## How the LLM is accessed
 
-A wrapper API: `POST {LLM_BASE_URL}/llm/query` with Bearer auth and body
-`{ prompt, pdfBase64?, imageBase64?, imageMediaType?, metadata? }`. In **development** this is
-**mocked** by an in-repo `tools/mock-llm` service returning deterministic responses; switching
-to a local Ollama later is a config-only change (`LLM_BASE_URL`).
+The Advisor depends on an outbound **`LlmGateway`** port, so it is agnostic of the backend. A
+`createLlmGateway` factory (the only place that knows the concrete LLM) selects a provider via
+`LLM_PROVIDER`:
+- **`wrapper`** — `POST {LLM_BASE_URL}/llm/query` with Bearer auth and body
+  `{ prompt, pdfBase64?, imageBase64?, imageMediaType?, metadata? }`. In **development** this is
+  **mocked** by the in-repo `tools/mock-llm` service returning deterministic responses.
+- **`openai`** — an OpenAI-compatible `POST {LLM_BASE_URL}/chat/completions` (e.g. a local
+  **LM Studio** or Ollama). Images are sent as vision content; extraction requests JSON output.
+  Run it with `yarn compose:up:llm` (see `docker-compose.lmstudio.yaml`).
 
 ## Tech at a glance
 

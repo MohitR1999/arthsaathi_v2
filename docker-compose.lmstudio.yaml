@@ -1,0 +1,14 @@
+# Opt-in overlay: point the Advisor at a local LM Studio (OpenAI-compatible) server.
+# Usage: yarn compose:up:llm   (requires LM_STUDIO_API_KEY + LM_STUDIO_MODEL in .env)
+# LM Studio runs on the host; the container reaches it via host.docker.internal.
+name: arthsaathi
+
+services:
+  advisor:
+    environment:
+      LLM_PROVIDER: openai
+      LLM_BASE_URL: http://host.docker.internal:1234/v1
+      LLM_BEARER_TOKEN: ${LM_STUDIO_API_KEY:-}
+      LLM_MODEL: ${LM_STUDIO_MODEL:-local-model}
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'

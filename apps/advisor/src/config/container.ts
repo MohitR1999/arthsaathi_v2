@@ -1,6 +1,8 @@
-import { createLlmClient } from '@arthsaathi/llm-client';
+import {
+  type LlmProvider,
+  createLlmGateway,
+} from '../adapters/outbound/http/create-llm-gateway';
 import { HttpPayrollGateway } from '../adapters/outbound/http/http-payroll-gateway';
-import { LlmClientGateway } from '../adapters/outbound/http/llm-gateway';
 import { AnswerQuestion } from '../application/usecases/answer-question';
 import { BuildChecklist } from '../application/usecases/build-checklist';
 import { ExplainComponent } from '../application/usecases/explain-component';
@@ -11,8 +13,11 @@ import type { Container } from '../app';
 export interface AdvisorConfig {
   internalToken: string;
   payrollUrl: string;
+  /** 'wrapper' -> POST /llm/query (mock-llm); 'openai' -> OpenAI-compatible (LM Studio, …). */
+  llmProvider: LlmProvider;
   llmBaseUrl: string;
   llmBearerToken: string;
+  llmModel: string;
 }
 
 /** Composition root: wire HTTP gateways (Payroll, LLM) into the use cases. */
@@ -21,9 +26,13 @@ export function buildContainer(config: AdvisorConfig): Container {
     baseUrl: config.payrollUrl,
     internalToken: config.internalToken,
   });
-  const llm = new LlmClientGateway(
-    createLlmClient({ baseUrl: config.llmBaseUrl, bearerToken: config.llmBearerToken }),
-  );
+
+  const llm = createLlmGateway({
+    provider: config.llmProvider,
+    baseUrl: config.llmBaseUrl,
+    apiKey: config.llmBearerToken,
+    model: config.llmModel,
+  });
 
   return {
     extractPayslip: new ExtractPayslip(payroll, llm),

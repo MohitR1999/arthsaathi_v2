@@ -19,6 +19,7 @@
     "check": "turbo run lint typecheck test",
     "format": "prettier --write .",
     "compose:up": "docker compose up --build",
+    "compose:up:llm": "docker compose -f docker-compose.yaml -f docker-compose.lmstudio.yaml up --build",
     "compose:down": "docker compose down -v",
     "compose:logs": "docker compose logs -f",
     "smoke": "node scripts/smoke.mjs"

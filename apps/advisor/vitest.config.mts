@@ -8,6 +8,10 @@ const src = (pkg: string) =>
 export default defineConfig({
   resolve: {
     alias: {
+      // Subpath must precede the bare specifier so it matches first.
+      '@arthsaathi/llm-client/openai': fileURLToPath(
+        new URL('../../packages/llm-client/src/openai.ts', import.meta.url),
+      ),
       '@arthsaathi/shared': src('shared'),
       '@arthsaathi/contracts': src('contracts'),
       '@arthsaathi/llm-client': src('llm-client'),
