@@ -2,6 +2,8 @@
   "extends": "@arthsaathi/tsconfig/react.json",
   "compilerOptions": {
     "noEmit": true,
+    "baseUrl": ".",
+    "paths": { "@/*": ["./src/*"] },
     "types": ["vite/client", "vitest/globals", "@testing-library/jest-dom", "node"]
   },
   "include": ["src", "tests"]
