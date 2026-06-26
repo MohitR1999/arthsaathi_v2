@@ -1,7 +1,9 @@
+import { createLogger } from '@arthsaathi/shared';
 import { createApp } from './app';
 import { buildContainer } from './config/container';
 
 const PORT = Number(process.env.PORT ?? 4003);
+const logger = createLogger('advisor');
 
 const app = createApp(
   buildContainer({
@@ -10,8 +12,9 @@ const app = createApp(
     llmBaseUrl: process.env.LLM_BASE_URL ?? 'http://localhost:8080',
     llmBearerToken: process.env.LLM_BEARER_TOKEN ?? 'dev-token',
   }),
+  { logger },
 );
 
 app.listen(PORT, () => {
-  console.log(`advisor listening on :${PORT}`);
+  logger.info('listening', { port: PORT });
 });

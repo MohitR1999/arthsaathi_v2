@@ -1,4 +1,4 @@
-import { connectMongo } from '@arthsaathi/shared';
+import { connectMongo, createLogger } from '@arthsaathi/shared';
 import { createApp } from './app';
 import { buildContainer } from './config/container';
 
@@ -6,6 +6,7 @@ const PORT = Number(process.env.PORT ?? 4001);
 const MONGO_URI = process.env.MONGO_URI ?? 'mongodb://localhost:27017/arthsaathi';
 const INTERNAL_TOKEN = process.env.INTERNAL_TOKEN ?? 'dev-internal-token';
 const TOKEN_TTL = Number(process.env.TOKEN_TTL ?? 3600);
+const logger = createLogger('identity');
 
 async function main(): Promise<void> {
   const { db, client } = await connectMongo(MONGO_URI);
@@ -14,10 +15,11 @@ async function main(): Promise<void> {
 
   const app = createApp(
     buildContainer(db, { internalToken: INTERNAL_TOKEN, tokenTtlSeconds: TOKEN_TTL }),
+    { logger },
   );
 
   const server = app.listen(PORT, () => {
-    console.log(`identity listening on :${PORT}`);
+    logger.info('listening', { port: PORT });
   });
 
   const shutdown = (): void => {
@@ -29,6 +31,6 @@ async function main(): Promise<void> {
 }
 
 main().catch((err: unknown) => {
-  console.error(err);
+  logger.error('startup failed', { error: err instanceof Error ? err.message : String(err) });
   process.exit(1);
 });

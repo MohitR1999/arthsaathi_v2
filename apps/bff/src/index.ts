@@ -1,7 +1,9 @@
+import { createLogger } from '@arthsaathi/shared';
 import { createApp } from './app';
 import { buildContainer } from './config/container';
 
 const PORT = Number(process.env.PORT ?? 4000);
+const logger = createLogger('bff');
 
 const app = createApp(
   buildContainer({
@@ -10,8 +12,9 @@ const app = createApp(
     payrollUrl: process.env.PAYROLL_URL ?? 'http://localhost:4002',
     advisorUrl: process.env.ADVISOR_URL ?? 'http://localhost:4003',
   }),
+  { logger },
 );
 
 app.listen(PORT, () => {
-  console.log(`bff listening on :${PORT}`);
+  logger.info('listening', { port: PORT });
 });
