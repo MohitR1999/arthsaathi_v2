@@ -1,0 +1,37 @@
+import { HttpAdvisorGateway } from '../adapters/outbound/http/http-advisor-gateway';
+import { HttpIdentityGateway } from '../adapters/outbound/http/http-identity-gateway';
+import { HttpPayrollGateway } from '../adapters/outbound/http/http-payroll-gateway';
+import { AskQuestion } from '../application/usecases/ask-question';
+import { LoginUser } from '../application/usecases/login-user';
+import { UploadPayslip } from '../application/usecases/upload-payslip';
+import type { Container } from '../app';
+
+export interface BffConfig {
+  internalToken: string;
+  identityUrl: string;
+  payrollUrl: string;
+  advisorUrl: string;
+}
+
+/** Composition root: wire HTTP gateways (identity injection lives here) into use cases. */
+export function buildContainer(config: BffConfig): Container {
+  const identity = new HttpIdentityGateway({
+    baseUrl: config.identityUrl,
+    internalToken: config.internalToken,
+  });
+  const payroll = new HttpPayrollGateway({
+    baseUrl: config.payrollUrl,
+    internalToken: config.internalToken,
+  });
+  const advisor = new HttpAdvisorGateway({
+    baseUrl: config.advisorUrl,
+    internalToken: config.internalToken,
+  });
+
+  return {
+    identity,
+    loginUser: new LoginUser(identity),
+    uploadPayslip: new UploadPayslip(payroll, advisor),
+    askQuestion: new AskQuestion(advisor),
+  };
+}
