@@ -17,3 +17,8 @@ export class NotFoundError extends DomainError {
   readonly code = 'NOT_FOUND';
   readonly status = 404;
 }
+
+export class UnauthorizedError extends DomainError {
+  readonly code = 'UNAUTHORIZED';
+  readonly status = 401;
+}
