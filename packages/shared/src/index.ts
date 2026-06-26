@@ -6,3 +6,5 @@ export * from './http/async-handler';
 export * from './http/error-handler';
 export * from './http/internal-auth';
 export * from './http/require-user';
+export * from './mongo/connect';
+export * from './mongo/owned-collection';
