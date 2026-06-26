@@ -20,7 +20,8 @@
     "format": "prettier --write .",
     "compose:up": "docker compose up --build",
     "compose:down": "docker compose down -v",
-    "compose:logs": "docker compose logs -f"
+    "compose:logs": "docker compose logs -f",
+    "smoke": "node scripts/smoke.mjs"
   },
   "devDependencies": {
     "eslint": "9.17.0",

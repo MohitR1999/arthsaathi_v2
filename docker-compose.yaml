@@ -1,0 +1,127 @@
+name: arthsaathi
+
+# All node services share one image built from the root Dockerfile.
+x-app: &app
+  build:
+    context: .
+    dockerfile: Dockerfile
+  image: arthsaathi-app:latest
+  restart: unless-stopped
+
+x-healthcheck-defaults: &healthcheck-defaults
+  interval: 10s
+  timeout: 5s
+  retries: 5
+  start_period: 20s
+
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ['CMD', 'mongosh', '--quiet', '--eval', "db.adminCommand('ping').ok"]
+      <<: *healthcheck-defaults
+
+  mock-llm:
+    <<: *app
+    command: node tools/mock-llm/dist/index.js
+    environment:
+      PORT: 8080
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - fetch('http://localhost:8080/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))
+      <<: *healthcheck-defaults
+
+  identity:
+    <<: *app
+    command: node apps/identity/dist/index.js
+    environment:
+      PORT: 4001
+      MONGO_URI: mongodb://mongo:27017/arthsaathi
+      INTERNAL_TOKEN: dev-internal-token
+      TOKEN_TTL: 3600
+    depends_on:
+      mongo: { condition: service_healthy }
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - fetch('http://localhost:4001/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))
+      <<: *healthcheck-defaults
+
+  payroll:
+    <<: *app
+    command: node apps/payroll/dist/index.js
+    environment:
+      PORT: 4002
+      MONGO_URI: mongodb://mongo:27017/arthsaathi
+      INTERNAL_TOKEN: dev-internal-token
+    depends_on:
+      mongo: { condition: service_healthy }
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - fetch('http://localhost:4002/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))
+      <<: *healthcheck-defaults
+
+  advisor:
+    <<: *app
+    command: node apps/advisor/dist/index.js
+    environment:
+      PORT: 4003
+      INTERNAL_TOKEN: dev-internal-token
+      PAYROLL_URL: http://payroll:4002
+      LLM_BASE_URL: http://mock-llm:8080
+      LLM_BEARER_TOKEN: dev-token
+    depends_on:
+      payroll: { condition: service_healthy }
+      mock-llm: { condition: service_healthy }
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - fetch('http://localhost:4003/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))
+      <<: *healthcheck-defaults
+
+  bff:
+    <<: *app
+    command: node apps/bff/dist/index.js
+    environment:
+      PORT: 4000
+      INTERNAL_TOKEN: dev-internal-token
+      IDENTITY_URL: http://identity:4001
+      PAYROLL_URL: http://payroll:4002
+      ADVISOR_URL: http://advisor:4003
+    ports:
+      - '4000:4000'
+    depends_on:
+      identity: { condition: service_healthy }
+      payroll: { condition: service_healthy }
+      advisor: { condition: service_healthy }
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - fetch('http://localhost:4000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))
+      <<: *healthcheck-defaults
+
+  web:
+    <<: *app
+    command: yarn workspace @arthsaathi/web preview --host --port 3000
+    ports:
+      - '3000:3000'
+    depends_on:
+      bff: { condition: service_healthy }
+
+volumes:
+  mongo-data:
