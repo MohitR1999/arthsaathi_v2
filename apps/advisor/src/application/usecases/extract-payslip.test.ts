@@ -20,6 +20,7 @@ describe('ExtractPayslip', () => {
     const res = await extract.execute('alice', 'doc-1');
 
     expect(res.extracted.netPay).toBe(72300);
+    expect(res.payrollRecordId).toBe('rec-1');
     expect(llm.lastRequest?.kind).toBe('extract');
     expect(llm.lastRequest?.pdfBase64).toBe('QQ==');
     expect(payroll.saved).toHaveLength(1);

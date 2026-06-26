@@ -7,6 +7,7 @@ import type { PayrollGateway } from '../ports/outbound/payroll-gateway';
 export interface ExtractPayslipResult {
   documentId: string;
   extracted: PayslipExtraction;
+  payrollRecordId: string;
 }
 
 /** Fetches raw bytes from Payroll, asks the LLM to extract, validates, persists. */
@@ -28,7 +29,7 @@ export class ExtractPayslip {
     }
 
     const extracted = parseExtraction(await this.llm.complete(req));
-    await this.payroll.saveExtraction(ownerId, documentId, extracted);
-    return { documentId, extracted };
+    const { payrollRecordId } = await this.payroll.saveExtraction(ownerId, documentId, extracted);
+    return { documentId, extracted, payrollRecordId };
   }
 }

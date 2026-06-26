@@ -10,6 +10,7 @@ export type ExtractRequest = z.infer<typeof extractRequestSchema>;
 export const extractResponseSchema = z.object({
   documentId: z.string(),
   extracted: payslipExtractionSchema,
+  payrollRecordId: z.string(),
 });
 export type ExtractResponse = z.infer<typeof extractResponseSchema>;
 
